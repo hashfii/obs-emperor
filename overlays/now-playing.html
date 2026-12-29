@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Emperor Penguin Ch. - Now Playing</title>
+  <style>
+    :root {
+      --bg-card: rgba(15, 20, 30, 0.88);
+      --gold: #e2b857;
+      --gold-soft: rgba(226, 184, 87, 0.14);
+      --silver: #cbd5e1;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --ambient-r: 226;
+      --ambient-g: 184;
+      --ambient-b: 87;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 460px;
+      height: 204px;
+      overflow: hidden;
+      background: transparent;
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .np-card {
+      position: absolute;
+      left: 20px;
+      top: 16px;
+      width: 420px;
+      height: 164px;
+      border-radius: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow:
+        0 12px 24px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      padding: 16px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 320ms ease, opacity 320ms ease;
+    }
+
+    .np-card.is-idle {
+      opacity: 0.9;
+    }
+
+    /* Ambient artwork tint glow */
+    .np-ambient {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(240px 140px at 14% 38%, rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.22), transparent 72%),
+        radial-gradient(200px 120px at 92% 96%, rgba(var(--ambient-r), var(--ambient-g), var(--ambient-b), 0.09), transparent 70%);
+      transition: background 700ms ease, opacity 450ms ease;
+    }
+
+    .np-card.is-paused .np-ambient {
+      opacity: 0.45;
+    }
+
+    .np-card.is-idle .np-ambient {
+      opacity: 0.28;
+    }
+
+    /* Main row: art + metadata */
+    .np-main {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 84px;
+      min-width: 0;
+    }
+
+    .art-wrap {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      background: rgba(9, 12, 18, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.42);
+      transform: scale(1);
+      filter: saturate(1) brightness(1);
+      transition:
+        transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 380ms ease,
+        box-shadow 380ms ease;
+    }
+
+    .np-card.is-paused .art-wrap {
+      transform: scale(0.94);
+      filter: saturate(0.5) brightness(0.84);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.34);
+    }
+
+    .art-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(226, 184, 87, 0.10), transparent 70%),
+        #0a0e16;
+      transition: opacity 280ms ease;
+    }
+
+    .art-fallback img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      opacity: 0.72;
+      user-select: none;
+    }
+
+    .art-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 280ms ease;
+      display: block;
+    }
+
+    .art-img.is-visible {
+      opacity: 1;
+    }
+
+    .art-wrap.has-art .art-fallback {
+      opacity: 0;
+    }
+
+    .np-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      height: 82px;
+    }
+
+    .np-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 18px;
+      margin-bottom: 3px;
+    }
+
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      color: var(--gold);
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .np-card.is-paused .source-badge,
+    .np-card.is-idle .source-badge {
+      color: var(--muted);
+    }
+
+    .source-icon {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    /* Animated 3-bar equalizer (playing) */
+    .eq-indicator {
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2.5px;
+      width: 14px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    .eq-indicator i {
+      display: block;
+      width: 2.5px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--gold);
+      transform-origin: bottom;
+    }
+
+    .np-card.is-playing .eq-indicator i:nth-child(1) {
+      animation: eqBounce1 0.85s ease-in-out infinite;
+    }
+
+    .np-card.is-playing .eq-indicator i:nth-child(2) {
+      animation: eqBounce2 0.72s ease-in-out infinite 0.12s;
+    }
+
+    .np-card.is-playing .eq-indicator i:nth-child(3) {
+      animation: eqBounce3 0.94s ease-in-out infinite 0.24s;
+    }
+
+    @keyframes eqBounce1 {
+      0%, 100% { height: 4px; opacity: 0.7; }
+      50% { height: 11px; opacity: 1; }
+    }
+
+    @keyframes eqBounce2 {
+      0%, 100% { height: 6px; opacity: 0.8; }
+      45% { height: 12px; opacity: 1; }
+      80% { height: 3px; opacity: 0.65; }
+    }
+
+    @keyframes eqBounce3 {
+      0%, 100% { height: 3px; opacity: 0.65; }
+      55% { height: 10px; opacity: 1; }
+    }
+
+    .paused-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .paused-bars {
+      display: inline-flex;
+      gap: 2px;
+      align-items: center;
+    }
+
+    .paused-bars i {
+      display: block;
+      width: 1.5px;
+      height: 6px;
+      border-radius: 1px;
+      background: var(--muted);
+    }
+
+    .np-card.is-playing .eq-indicator {
+      display: inline-flex;
+    }
+
+    .np-card.is-paused .eq-indicator,
+    .np-card.is-idle .eq-indicator {
+      display: none;
+    }
+
+    .np-card.is-paused .paused-pill {
+      display: inline-flex;
+    }
+
+    /* Marquee text lines */
+    .marquee-box {
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .marquee-box.is-scrolling {
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 94%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 94%, transparent 100%);
+    }
+
+    .marquee-track {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .marquee-box.is-scrolling .marquee-track {
+      animation: marqueeSlide var(--marquee-dur, 12s) linear infinite;
+    }
+
+    .marquee-copy {
+      display: inline-block;
+      padding-right: 0;
+    }
+
+    .marquee-box.is-scrolling .marquee-copy {
+      padding-right: 42px;
+    }
+
+    .marquee-dup {
+      display: none;
+      padding-right: 42px;
+    }
+
+    .marquee-box.is-scrolling .marquee-dup {
+      display: inline-block;
+    }
+
+    @keyframes marqueeSlide {
+      0%, 18% { transform: translateX(0); }
+      82%, 100% { transform: translateX(calc(-1 * var(--marquee-shift, 0px))); }
+    }
+
+    .track-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 22px;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .np-card.is-idle .track-title {
+      color: var(--silver);
+      font-weight: 600;
+      font-size: 15.5px;
+    }
+
+    .track-artist {
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 18px;
+      color: var(--silver);
+    }
+
+    .np-card.is-idle .track-artist {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .track-album {
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .track-album.is-empty {
+      display: none;
+    }
+
+    /* Subtle track swap entrance */
+    @keyframes metaSwap {
+      from {
+        opacity: 0.25;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .np-meta.is-swapping {
+      animation: metaSwap 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Bottom Scrubber / Progress Bar */
+    .np-scrubber {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 4px;
+    }
+
+    .progress-track {
+      position: relative;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: visible;
+    }
+
+    .progress-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f8fafc 0%, #e2b857 100%);
+      transition: background 280ms ease;
+      will-change: width;
+    }
+
+    .np-card.is-paused .progress-fill,
+    .np-card.is-idle .progress-fill {
+      background: #64748b;
+    }
+
+    .progress-dot {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f8fafc;
+      transform: translate(-50%, -50%) scale(1);
+      box-shadow: 0 0 8px rgba(226, 184, 87, 0.45);
+      transition: opacity 220ms ease, transform 220ms ease, background 220ms ease, box-shadow 220ms ease;
+      will-change: left;
+    }
+
+    .np-card.is-paused .progress-dot {
+      background: #94a3b8;
+      box-shadow: none;
+      transform: translate(-50%, -50%) scale(0.88);
+    }
+
+    .np-card.is-idle .progress-dot,
+    .np-card.is-live .progress-dot {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0);
+    }
+
+    .np-card.is-live .progress-fill {
+      width: 100% !important;
+      background: linear-gradient(90deg, rgba(226, 184, 87, 0.35) 0%, #e2b857 100%);
+    }
+
+    .time-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 11px;
+      line-height: 14px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .live-badge {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      color: var(--gold);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      font-size: 10px;
+      text-transform: uppercase;
+    }
+
+    .live-badge-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      animation: livePulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.38; }
+    }
+
+    .np-card.is-live .live-badge {
+      display: inline-flex;
+    }
+
+    .np-card.is-live .time-total {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="np-card is-idle" id="npCard">
+    <div class="np-ambient" aria-hidden="true"></div>
+
+    <div class="np-main">
+      <div class="art-wrap" id="artWrap">
+        <div class="art-fallback">
+          <img src="assets/emperor-logo.png" alt="Emperor Penguin" />
+        </div>
+        <img class="art-img" id="artA" alt="" />
+        <img class="art-img" id="artB" alt="" />
+      </div>
+
+      <div class="np-meta" id="npMeta">
+        <div class="np-top-row">
+          <div class="source-badge">
+            <span id="sourceIconWrap"></span>
+            <span id="sourceLabel">NOW PLAYING</span>
+          </div>
+
+          <div class="eq-indicator" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </div>
+
+          <div class="paused-pill" aria-hidden="true">
+            <span class="paused-bars"><i></i><i></i></span>
+            <span>Paused</span>
+          </div>
+        </div>
+
+        <div class="marquee-box track-title" id="titleBox">
+          <div class="marquee-track">
+            <span class="marquee-copy" id="titleText">Tidak ada media</span>
+            <span class="marquee-dup" aria-hidden="true" id="titleDup">Tidak ada media</span>
+          </div>
+        </div>
+
+        <div class="marquee-box track-artist" id="artistBox">
+          <div class="marquee-track">
+            <span class="marquee-copy" id="artistText">Apple Music &bull; YouTube Music</span>
+            <span class="marquee-dup" aria-hidden="true" id="artistDup">Apple Music &bull; YouTube Music</span>
+          </div>
+        </div>
+
+        <div class="marquee-box track-album is-empty" id="albumBox">
+          <div class="marquee-track">
+            <span class="marquee-copy" id="albumText"></span>
+            <span class="marquee-dup" aria-hidden="true" id="albumDup"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="np-scrubber">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+        <div class="progress-dot" id="progressDot"></div>
+      </div>
+      <div class="time-row">
+        <span id="timeElapsed">--:--</span>
+        <span class="time-total" id="timeTotal">--:--</span>
+        <span class="live-badge"><span class="live-badge-dot"></span>Live</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const WS_URL = params.get("ws") || "ws://127.0.0.1:4456/ws";
+    const IS_DEMO = params.get("demo") === "1";
+
+    const cardEl = document.getElementById("npCard");
+    const artWrapEl = document.getElementById("artWrap");
+    const artImgs = [document.getElementById("artA"), document.getElementById("artB")];
+    const metaEl = document.getElementById("npMeta");
+    const sourceIconWrapEl = document.getElementById("sourceIconWrap");
+    const sourceLabelEl = document.getElementById("sourceLabel");
+
+    const titleBox = document.getElementById("titleBox");
+    const titleText = document.getElementById("titleText");
+    const titleDup = document.getElementById("titleDup");
+
+    const artistBox = document.getElementById("artistBox");
+    const artistText = document.getElementById("artistText");
+    const artistDup = document.getElementById("artistDup");
+
+    const albumBox = document.getElementById("albumBox");
+    const albumText = document.getElementById("albumText");
+    const albumDup = document.getElementById("albumDup");
+
+    const progressFillEl = document.getElementById("progressFill");
+    const progressDotEl = document.getElementById("progressDot");
+    const timeElapsedEl = document.getElementById("timeElapsed");
+    const timeTotalEl = document.getElementById("timeTotal");
+
+    const SOURCE_ICONS = {
+      "apple-music": `<svg class="source-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.8 1.6a.6.6 0 0 0-.5-.1l-6.2 1.4a.6.6 0 0 0-.5.6v6.9a2.5 2.5 0 1 0 1.2 2.1V6.1l5-1.1v4.2a2.5 2.5 0 1 0 1.2 2.1V2.1a.6.6 0 0 0-.2-.5z"/></svg>`,
+      "youtube-music": `<svg class="source-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><circle cx="8" cy="8" r="3.6" stroke-opacity="0.55"/><path d="M6.8 6.1l3.3 1.9-3.3 1.9V6.1z" fill="currentColor" stroke="none"/></svg>`,
+      "youtube": `<svg class="source-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M14.7 4.4a1.9 1.9 0 0 0-1.3-1.3C12.2 2.8 8 2.8 8 2.8s-4.2 0-5.4.3A1.9 1.9 0 0 0 1.3 4.4 19.7 19.7 0 0 0 1 8a19.7 19.7 0 0 0 .3 3.6 1.9 1.9 0 0 0 1.3 1.3c1.2.3 5.4.3 5.4.3s4.2 0 5.4-.3a1.9 1.9 0 0 0 1.3-1.3A19.7 19.7 0 0 0 15 8a19.7 19.7 0 0 0-.3-3.6zM6.6 10.2V5.8L10.4 8l-3.8 2.2z"/></svg>`,
+      "spotify": `<svg class="source-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2a6.8 6.8 0 1 0 0 13.6A6.8 6.8 0 0 0 8 1.2zm3.1 9.8a.5.5 0 0 1-.7.2c-1.8-1.1-4.1-1.3-6.8-.7a.5.5 0 1 1-.2-1c3-.7 5.5-.4 7.5.8a.5.5 0 0 1 .2.7zm.8-1.9a.6.6 0 0 1-.9.2c-2.1-1.3-5.2-1.6-7.6-.9a.6.6 0 1 1-.4-1.2c2.8-.8 6.2-.4 8.6 1a.6.6 0 0 1 .3.9zm.1-2C9.6 5.6 5.5 5.5 3.2 6.2a.7.7 0 1 1-.4-1.4c2.7-.8 7.2-.6 10 1a.7.7 0 0 1-.8 1.3z"/></svg>`,
+      "media": `<svg class="source-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.6 2.1L5.8 3.5a.6.6 0 0 0-.4.6v6.4a2.3 2.3 0 1 0 1.2 2V6.3l4.6-1.1v3.9a2.3 2.3 0 1 0 1.2 2V2.7a.6.6 0 0 0-.8-.6z"/></svg>`,
+    };
+
+    const IDLE_STATE = {
+      active: false,
+      status: "idle",
+      source: "media",
+      sourceLabel: "Now Playing",
+      title: "Tidak ada media",
+      artist: "Apple Music \u2022 YouTube Music",
+      album: "",
+      artworkId: "",
+      artworkUrl: "",
+      durationMs: 0,
+      positionMs: 0,
+      anchorServerTimeMs: 0,
+      serverNowMs: 0,
+      playbackRate: 1,
+      isLive: false,
+    };
+
+    let state = { ...IDLE_STATE };
+    let serverOffsetMs = 0;
+    let activeArtSlot = 0;
+    let currentArtworkId = "";
+    let currentTrackKey = "";
+    let lastRenderedSecond = -1;
+    let lastRenderedSource = "";
+    let isSceneActive = true;
+    let rafId = null;
+    let socket = null;
+    let reconnectTimer = null;
+    let failedAttempts = 0;
+
+    // Color sampler canvas (offscreen)
+    const sampleCanvas = document.createElement("canvas");
+    sampleCanvas.width = 16;
+    sampleCanvas.height = 16;
+    const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+
+    function setAmbientColor(r, g, b) {
+      document.documentElement.style.setProperty("--ambient-r", String(Math.round(r)));
+      document.documentElement.style.setProperty("--ambient-g", String(Math.round(g)));
+      document.documentElement.style.setProperty("--ambient-b", String(Math.round(b)));
+    }
+
+    function resetAmbientColor() {
+      setAmbientColor(226, 184, 87);
+    }
+
+    function extractAmbientColor(img) {
+      try {
+        if (!sampleCtx || !img.naturalWidth || !img.naturalHeight) return;
+        sampleCtx.clearRect(0, 0, 16, 16);
+        sampleCtx.drawImage(img, 0, 0, 16, 16);
+        const data = sampleCtx.getImageData(0, 0, 16, 16).data;
+        let rSum = 0;
+        let gSum = 0;
+        let bSum = 0;
+        let weightSum = 0;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const a = data[i + 3];
+          if (a < 180) continue;
+          const maxC = Math.max(r, g, b);
+          const minC = Math.min(r, g, b);
+          const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
+          const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+          if (lum < 0.08 || lum > 0.94) continue;
+          const w = 0.25 + sat * 2.2;
+          rSum += r * w;
+          gSum += g * w;
+          bSum += b * w;
+          weightSum += w;
+        }
+
+        if (weightSum <= 0.1) {
+          resetAmbientColor();
+          return;
+        }
+
+        let r = rSum / weightSum;
+        let g = gSum / weightSum;
+        let b = bSum / weightSum;
+        // Gently lift very dark colors so ambient tint remains subtle & editorial
+        const avgLum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        if (avgLum < 0.36) {
+          const lift = 0.36 / Math.max(0.08, avgLum);
+          r = Math.min(240, r * lift);
+          g = Math.min(240, g * lift);
+          b = Math.min(240, b * lift);
+        }
+        setAmbientColor(r, g, b);
+      } catch {
+        resetAmbientColor();
+      }
+    }
+
+    function updateArtwork(artworkId, artworkDataUrl) {
+      if (!artworkId) {
+        if (currentArtworkId === "") return;
+        currentArtworkId = "";
+        artWrapEl.classList.remove("has-art");
+        artImgs.forEach((img) => img.classList.remove("is-visible"));
+        resetAmbientColor();
+        return;
+      }
+
+      if (artworkId === currentArtworkId) return;
+      if (!artworkDataUrl) return;
+      currentArtworkId = artworkId;
+
+      const nextSlot = activeArtSlot === 0 ? 1 : 0;
+      const nextImg = artImgs[nextSlot];
+      const prevImg = artImgs[activeArtSlot];
+
+      nextImg.onload = () => {
+        if (currentArtworkId !== artworkId) return;
+        activeArtSlot = nextSlot;
+        nextImg.classList.add("is-visible");
+        prevImg.classList.remove("is-visible");
+        artWrapEl.classList.add("has-art");
+        extractAmbientColor(nextImg);
+      };
+      nextImg.onerror = () => {
+        if (currentArtworkId !== artworkId) return;
+        currentArtworkId = "";
+        artWrapEl.classList.remove("has-art");
+        artImgs.forEach((img) => img.classList.remove("is-visible"));
+        resetAmbientColor();
+      };
+      nextImg.src = artworkDataUrl;
+    }
+
+    function configureMarquee(box, copyEl, dupEl, text) {
+      const value = text || "";
+      copyEl.textContent = value;
+      dupEl.textContent = value;
+      box.classList.remove("is-scrolling");
+      box.style.removeProperty("--marquee-shift");
+      box.style.removeProperty("--marquee-dur");
+
+      if (!value) return;
+      const overflow = copyEl.scrollWidth - box.clientWidth;
+      if (overflow > 6) {
+        const shift = Math.ceil(copyEl.scrollWidth + 42);
+        const dur = Math.max(8, Math.min(26, shift / 34));
+        box.style.setProperty("--marquee-shift", `${shift}px`);
+        box.style.setProperty("--marquee-dur", `${dur.toFixed(1)}s`);
+        void box.offsetWidth;
+        box.classList.add("is-scrolling");
+      }
+    }
+
+    function formatTime(ms) {
+      if (!Number.isFinite(ms) || ms < 0) return "00:00";
+      const totalSec = Math.floor(ms / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (h > 0) {
+        return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function replayMetaSwap() {
+      metaEl.classList.remove("is-swapping");
+      void metaEl.offsetWidth;
+      metaEl.classList.add("is-swapping");
+    }
+
+    function applyState(next) {
+      if (!next || typeof next !== "object") return;
+
+      if (Number.isFinite(next.serverNowMs) && next.serverNowMs > 0) {
+        serverOffsetMs = Date.now() - next.serverNowMs;
+      }
+
+      const status = next.active ? (next.status || "paused") : "idle";
+      const source = next.source || "media";
+      const sourceLabel = next.active ? (next.sourceLabel || "Now Playing") : "Now Playing";
+      const title = next.active ? (next.title || "Untitled") : "Tidak ada media";
+      const artist = next.active ? (next.artist || "") : "Apple Music \u2022 YouTube Music";
+      const album = next.active ? (next.album || "") : "";
+      const isLive = Boolean(next.active && next.isLive);
+
+      state = {
+        active: Boolean(next.active),
+        status,
+        source,
+        sourceLabel,
+        title,
+        artist,
+        album,
+        artworkId: next.artworkId || "",
+        artworkUrl: next.artworkUrl || "",
+        durationMs: Math.max(0, Number(next.durationMs) || 0),
+        positionMs: Math.max(0, Number(next.positionMs) || 0),
+        anchorServerTimeMs: Number(next.anchorServerTimeMs) || 0,
+        serverNowMs: Number(next.serverNowMs) || 0,
+        playbackRate: Number.isFinite(Number(next.playbackRate)) && Number(next.playbackRate) > 0
+          ? Number(next.playbackRate)
+          : 1,
+        isLive,
+      };
+
+      cardEl.classList.remove("is-playing", "is-paused", "is-idle", "is-live");
+      cardEl.classList.add(`is-${status}`);
+      if (isLive) cardEl.classList.add("is-live");
+
+      if (source !== lastRenderedSource) {
+        lastRenderedSource = source;
+        sourceIconWrapEl.innerHTML = SOURCE_ICONS[source] || SOURCE_ICONS.media;
+      }
+      sourceLabelEl.textContent = sourceLabel;
+
+      const trackKey = `${source}|${title}|${artist}|${album}|${state.active ? 1 : 0}`;
+      if (trackKey !== currentTrackKey) {
+        const hadPrev = currentTrackKey !== "";
+        currentTrackKey = trackKey;
+        configureMarquee(titleBox, titleText, titleDup, title);
+
+        if (artist) {
+          artistBox.style.display = "block";
+          configureMarquee(artistBox, artistText, artistDup, artist);
+        } else {
+          artistBox.style.display = "none";
+          configureMarquee(artistBox, artistText, artistDup, "");
+        }
+
+        if (album) {
+          albumBox.classList.remove("is-empty");
+          configureMarquee(albumBox, albumText, albumDup, album);
+        } else {
+          albumBox.classList.add("is-empty");
+          configureMarquee(albumBox, albumText, albumDup, "");
+        }
+
+        if (hadPrev) replayMetaSwap();
+      }
+
+      updateArtwork(state.artworkId, next.artworkDataUrl || "");
+
+      if (!state.active) {
+        timeElapsedEl.textContent = "--:--";
+        timeTotalEl.textContent = "--:--";
+        progressFillEl.style.width = "0%";
+        progressDotEl.style.left = "0%";
+        lastRenderedSecond = -1;
+      } else if (state.isLive) {
+        timeElapsedEl.textContent = "LIVE STREAM";
+        progressFillEl.style.width = "100%";
+        lastRenderedSecond = -1;
+      } else {
+        timeTotalEl.textContent = formatTime(state.durationMs);
+        lastRenderedSecond = -1;
+        renderProgressFrame();
+      }
+
+      if (state.status === "playing" && state.active && !state.isLive && isSceneActive) {
+        startLoop();
+      }
+    }
+
+    function renderProgressFrame() {
+      if (!state.active || state.isLive || state.durationMs <= 0) return;
+      let elapsedMs = state.positionMs;
+      if (state.status === "playing" && state.anchorServerTimeMs > 0) {
+        const estServerNow = Date.now() - serverOffsetMs;
+        const delta = Math.max(0, estServerNow - state.anchorServerTimeMs);
+        elapsedMs = state.positionMs + delta * state.playbackRate;
+      }
+      elapsedMs = Math.max(0, Math.min(state.durationMs, elapsedMs));
+      const pct = (elapsedMs / state.durationMs) * 100;
+      const pctStr = `${pct.toFixed(3)}%`;
+      progressFillEl.style.width = pctStr;
+      progressDotEl.style.left = pctStr;
+
+      const sec = Math.floor(elapsedMs / 1000);
+      if (sec !== lastRenderedSecond) {
+        lastRenderedSecond = sec;
+        timeElapsedEl.textContent = formatTime(elapsedMs);
+      }
+    }
+
+    function tick() {
+      if (!isSceneActive) {
+        rafId = null;
+        return;
+      }
+      renderProgressFrame();
+      if (state.active && state.status === "playing" && !state.isLive) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    }
+
+    function startLoop() {
+      if (rafId === null && isSceneActive) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function scheduleReconnect(delayMs = 2500) {
+      if (reconnectTimer) return;
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        connectBridge();
+      }, delayMs);
+    }
+
+    function connectBridge() {
+      if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
+        return;
+      }
+
+      let ws;
+      try {
+        ws = new WebSocket(WS_URL);
+      } catch {
+        failedAttempts += 1;
+        if (failedAttempts >= 2) applyState(IDLE_STATE);
+        scheduleReconnect(2500);
+        return;
+      }
+
+      socket = ws;
+
+      ws.onopen = () => {
+        failedAttempts = 0;
+      };
+
+      ws.onmessage = (event) => {
+        if (!event || typeof event.data !== "string") return;
+        try {
+          applyState(JSON.parse(event.data));
+        } catch {}
+      };
+
+      ws.onerror = () => {};
+
+      ws.onclose = () => {
+        if (socket === ws) socket = null;
+        failedAttempts += 1;
+        if (failedAttempts >= 2) {
+          applyState(IDLE_STATE);
+        }
+        scheduleReconnect(2500);
+      };
+    }
+
+    window.addEventListener("obsSourceActiveChanged", (event) => {
+      const active = Boolean(event && event.detail && event.detail.active);
+      isSceneActive = active;
+      if (active) {
+        if (socket && socket.readyState === WebSocket.OPEN) {
+          try { socket.send("sync"); } catch {}
+        } else {
+          connectBridge();
+        }
+        if (state.active && state.status === "playing" && !state.isLive) {
+          startLoop();
+        }
+      }
+    });
+
+    if (IS_DEMO) {
+      applyState({
+        active: true,
+        status: "playing",
+        source: "apple-music",
+        sourceLabel: "Apple Music",
+        title: "Blinding Lights",
+        artist: "The Weeknd",
+        album: "After Hours",
+        artworkId: "",
+        artworkUrl: "",
+        durationMs: 200040,
+        positionMs: 74000,
+        anchorServerTimeMs: Date.now(),
+        serverNowMs: Date.now(),
+        playbackRate: 1,
+        isLive: false,
+      });
+    } else {
+      applyState(IDLE_STATE);
+      connectBridge();
+    }
+  </script>
+</body>
+</html>

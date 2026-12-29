@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.py[cod]
+now-playing/bridge.pid
+*.bak
+.DS_Store
+Thumbs.db

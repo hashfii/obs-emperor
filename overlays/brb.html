@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Emperor Penguin Ch. - Be Right Back</title>
+  <link rel="stylesheet" href="assets/stage-layout.css" />
+  <style>
+    .paused-wave span {
+      background: #64748b;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="subtle-grain"></div>
+
+    <header class="header">
+      <div class="brand">
+        <img class="brand-logo" src="assets/emperor-logo.png" alt="Emperor Penguin" />
+        <span class="brand-name">Emperor Penguin Ch.</span>
+      </div>
+
+      <div class="header-right">
+        <div class="mode-pill is-break morph-target">
+          <span class="pause-mini" aria-hidden="true"><i></i><i></i></span>
+          <span>Short Break</span>
+        </div>
+        <div class="clock-pill" id="clock">00:00 WIB</div>
+      </div>
+    </header>
+
+    <main class="stage is-paused">
+      <div class="stage-content">
+        <img class="hero-logo is-paused" src="assets/emperor-logo.png" alt="Emperor Penguin" />
+        <div class="stage-kicker">Emperor Penguin Ch.</div>
+        <div class="stage-title morph-target">Be Right Back</div>
+        <div class="stage-sub morph-target">Sebentar ya, lagi break sebentar &mdash; jangan ke mana-mana!</div>
+
+        <div class="waveform-wrap morph-target">
+          <div class="paused-wave" aria-label="Waveform Paused">
+            <span style="height: 8px;"></span>
+            <span style="height: 11px;"></span>
+            <span style="height: 15px;"></span>
+            <span style="height: 12px;"></span>
+            <span style="height: 20px;"></span>
+            <span style="height: 26px;"></span>
+            <span style="height: 18px;"></span>
+            <span style="height: 30px;"></span>
+            <span style="height: 38px;"></span>
+            <span style="height: 28px;"></span>
+            <span style="height: 19px;"></span>
+            <span style="height: 25px;"></span>
+            <span style="height: 17px;"></span>
+            <span style="height: 13px;"></span>
+            <span style="height: 14px;"></span>
+            <span style="height: 10px;"></span>
+            <span style="height: 8px;"></span>
+          </div>
+          <div class="status-slot">
+            <div class="status-pill">
+              <span class="pause-mini" aria-hidden="true"><i></i><i></i></span>
+              <span>Paused</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="chat-card">
+      <div class="chat-header">
+        <span class="chat-title"><span class="chat-dot"></span>Live Chat</span>
+        <span class="chat-tag">YouTube</span>
+      </div>
+    </aside>
+
+    <footer class="footer">
+      Emperor Penguin Ch. &nbsp;&bull;&nbsp; Gaming &nbsp;&bull;&nbsp; Coding &nbsp;&bull;&nbsp; Ngobrol
+    </footer>
+  </div>
+
+  <script>
+    const clockEl = document.getElementById("clock");
+    function renderClock() {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }) + " WIB";
+    }
+    renderClock();
+    setInterval(renderClock, 10000);
+
+    // Subtle micro-glide replay for changing elements only (chrome & logo stay rock-steady)
+    const morphTargets = Array.from(document.querySelectorAll(".morph-target"));
+    function replayMorph() {
+      morphTargets.forEach((el, idx) => {
+        el.classList.remove("morph-in", "morph-delay-1", "morph-delay-2");
+        void el.offsetWidth;
+        el.classList.add("morph-in");
+        if (idx === 2) el.classList.add("morph-delay-1");
+        if (idx >= 3) el.classList.add("morph-delay-2");
+      });
+    }
+
+    window.addEventListener("obsSourceActiveChanged", (event) => {
+      if (event && event.detail && event.detail.active) {
+        replayMorph();
+      }
+    });
+  </script>
+</body>
+</html>

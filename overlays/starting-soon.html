@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Emperor Penguin Ch. - Starting Soon</title>
+  <link rel="stylesheet" href="assets/stage-layout.css" />
+  <style>
+    .timer-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 78px;
+      min-width: 280px;
+      padding: 0 42px;
+      border-radius: 16px;
+      background: rgba(10, 13, 19, 0.82);
+      border: 1px solid var(--border-strong);
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 56px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .timer-box.done {
+      font-size: 24px;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      border-color: rgba(226, 184, 87, 0.34);
+      padding: 0 36px;
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="subtle-grain"></div>
+
+    <header class="header">
+      <div class="brand">
+        <img class="brand-logo" src="assets/emperor-logo.png" alt="Emperor Penguin" />
+        <span class="brand-name">Emperor Penguin Ch.</span>
+      </div>
+
+      <div class="header-right">
+        <div class="mode-pill morph-target">
+          <span class="live-dot is-pulse"></span>
+          <span>YouTube Live</span>
+        </div>
+        <div class="clock-pill" id="clock">00:00 WIB</div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="stage-content">
+        <img class="hero-logo" src="assets/emperor-logo.png" alt="Emperor Penguin" />
+        <div class="stage-kicker">Emperor Penguin Ch.</div>
+        <div class="stage-title morph-target">Stream Starting Soon</div>
+        <div class="stage-sub morph-target">Siapkan cemilan &amp; minuman, sebentar lagi kita mulai!</div>
+
+        <div class="module-wrap morph-target">
+          <div class="module-main">
+            <div id="countdown" class="timer-box">05:00</div>
+          </div>
+          <div class="status-slot">
+            <span class="status-pill">Gaming</span>
+            <span class="status-pill is-gold">Coding</span>
+            <span class="status-pill">Ngobrol</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="chat-card">
+      <div class="chat-header">
+        <span class="chat-title"><span class="chat-dot"></span>Live Chat</span>
+        <span class="chat-tag">YouTube</span>
+      </div>
+    </aside>
+
+    <footer class="footer">
+      Emperor Penguin Ch. &nbsp;&bull;&nbsp; Gaming &nbsp;&bull;&nbsp; Coding &nbsp;&bull;&nbsp; Ngobrol
+    </footer>
+  </div>
+
+  <script>
+    const clockEl = document.getElementById("clock");
+    function renderClock() {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }) + " WIB";
+    }
+    renderClock();
+    setInterval(renderClock, 10000);
+
+    const params = new URLSearchParams(window.location.search);
+    const parsedMinutes = Number(params.get("minutes"));
+    const totalMinutes = Number.isFinite(parsedMinutes) && parsedMinutes > 0 ? parsedMinutes : 5;
+    const initialSeconds = Math.round(totalMinutes * 60);
+    let remaining = initialSeconds;
+
+    const countdownEl = document.getElementById("countdown");
+    function renderCountdown() {
+      if (remaining <= 0) {
+        countdownEl.textContent = "STARTING ANY MOMENT...";
+        countdownEl.classList.add("done");
+        return;
+      }
+      countdownEl.classList.remove("done");
+      const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+      const s = String(remaining % 60).padStart(2, "0");
+      countdownEl.textContent = `${m}:${s}`;
+    }
+
+    renderCountdown();
+    setInterval(() => {
+      if (remaining > 0) {
+        remaining--;
+        renderCountdown();
+      }
+    }, 1000);
+
+    const morphTargets = Array.from(document.querySelectorAll(".morph-target"));
+    function replayMorph() {
+      morphTargets.forEach((el, idx) => {
+        el.classList.remove("morph-in", "morph-delay-1", "morph-delay-2");
+        void el.offsetWidth;
+        el.classList.add("morph-in");
+        if (idx === 2) el.classList.add("morph-delay-1");
+        if (idx >= 3) el.classList.add("morph-delay-2");
+      });
+    }
+
+    window.addEventListener("obsSourceActiveChanged", (event) => {
+      if (event && event.detail && event.detail.active) {
+        remaining = initialSeconds;
+        renderCountdown();
+        replayMorph();
+      }
+    });
+  </script>
+</body>
+</html>

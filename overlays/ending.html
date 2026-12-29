@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Emperor Penguin Ch. - Stream Ending</title>
+  <link rel="stylesheet" href="assets/stage-layout.css" />
+  <style>
+    .cta-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 46px;
+      padding: 0 28px;
+      border-radius: 999px;
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--silver);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .cta.gold {
+      color: var(--gold);
+      background: rgba(226, 184, 87, 0.09);
+      border-color: rgba(226, 184, 87, 0.36);
+    }
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="subtle-grain"></div>
+
+    <header class="header">
+      <div class="brand">
+        <img class="brand-logo" src="assets/emperor-logo.png" alt="Emperor Penguin" />
+        <span class="brand-name">Emperor Penguin Ch.</span>
+      </div>
+
+      <div class="header-right">
+        <div class="mode-pill is-break morph-target">
+          <span class="end-square" aria-hidden="true"></span>
+          <span>Stream Ended</span>
+        </div>
+        <div class="clock-pill" id="clock">00:00 WIB</div>
+      </div>
+    </header>
+
+    <main class="stage is-paused">
+      <div class="stage-content">
+        <img class="hero-logo is-paused" src="assets/emperor-logo.png" alt="Emperor Penguin" />
+        <div class="stage-kicker">Emperor Penguin Ch.</div>
+        <div class="stage-title morph-target">Thanks For Watching!</div>
+        <div class="stage-sub morph-target">Terima kasih sudah nemenin live hari ini. Sampai jumpa di stream berikutnya!</div>
+
+        <div class="module-wrap morph-target">
+          <div class="module-main">
+            <div class="cta-row">
+              <span class="cta">Like</span>
+              <span class="cta gold">Subscribe</span>
+              <span class="cta">See You Next Stream</span>
+            </div>
+          </div>
+          <div class="status-slot">
+            <div class="status-pill">
+              <span class="end-square" aria-hidden="true"></span>
+              <span>Offline Soon</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="chat-card">
+      <div class="chat-header">
+        <span class="chat-title"><span class="chat-dot"></span>Live Chat</span>
+        <span class="chat-tag">YouTube</span>
+      </div>
+    </aside>
+
+    <footer class="footer">
+      Emperor Penguin Ch. &nbsp;&bull;&nbsp; Gaming &nbsp;&bull;&nbsp; Coding &nbsp;&bull;&nbsp; Ngobrol
+    </footer>
+  </div>
+
+  <script>
+    const clockEl = document.getElementById("clock");
+    function renderClock() {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }) + " WIB";
+    }
+    renderClock();
+    setInterval(renderClock, 10000);
+
+    const morphTargets = Array.from(document.querySelectorAll(".morph-target"));
+    function replayMorph() {
+      morphTargets.forEach((el, idx) => {
+        el.classList.remove("morph-in", "morph-delay-1", "morph-delay-2");
+        void el.offsetWidth;
+        el.classList.add("morph-in");
+        if (idx === 2) el.classList.add("morph-delay-1");
+        if (idx >= 3) el.classList.add("morph-delay-2");
+      });
+    }
+
+    window.addEventListener("obsSourceActiveChanged", (event) => {
+      if (event && event.detail && event.detail.active) {
+        replayMorph();
+      }
+    });
+  </script>
+</body>
+</html>
