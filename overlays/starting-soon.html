@@ -43,14 +43,6 @@
         <img class="brand-logo" src="assets/emperor-logo.png" alt="Emperor Penguin" />
         <span class="brand-name">Emperor Penguin Ch.</span>
       </div>
-
-      <div class="header-right">
-        <div class="mode-pill morph-target">
-          <span class="live-dot is-pulse"></span>
-          <span>YouTube Live</span>
-        </div>
-        <div class="clock-pill" id="clock">00:00 WIB</div>
-      </div>
     </header>
 
     <main class="stage">
@@ -81,7 +73,12 @@
     </aside>
 
     <footer class="footer">
-      Emperor Penguin Ch. &nbsp;&bull;&nbsp; Gaming &nbsp;&bull;&nbsp; Coding &nbsp;&bull;&nbsp; Ngobrol
+      <div class="footer-status morph-target">
+        <span class="live-dot is-pulse"></span>
+        <span>YouTube Live</span>
+      </div>
+      <span class="footer-center">Emperor Penguin Ch. &nbsp;&bull;&nbsp; Gaming &nbsp;&bull;&nbsp; Coding &nbsp;&bull;&nbsp; Ngobrol</span>
+      <span class="footer-clock" id="clock">00/00/0000 - 00:00:00.000</span>
     </footer>
   </div>
 
@@ -89,14 +86,17 @@
     const clockEl = document.getElementById("clock");
     function renderClock() {
       const now = new Date();
-      clockEl.textContent = now.toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      }) + " WIB";
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mo = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mi = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      const ms = String(now.getMilliseconds()).padStart(3, "0");
+      clockEl.textContent = `${dd}/${mo}/${yyyy} - ${hh}:${mi}:${ss}.${ms}`;
+      requestAnimationFrame(renderClock);
     }
-    renderClock();
-    setInterval(renderClock, 10000);
+    requestAnimationFrame(renderClock);
 
     const params = new URLSearchParams(window.location.search);
     const parsedMinutes = Number(params.get("minutes"));

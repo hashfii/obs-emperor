@@ -1,0 +1,423 @@
+<html>
+<head>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      overflow: hidden;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 0.95rem;
+      background: linear-gradient(180deg, rgba(18, 24, 36, 0.96) 0%, rgba(12, 16, 24, 0.97) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      padding: 0.95rem 1.15rem 1.05rem;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .sender {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .avatar-wrap {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .avatar {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .avatar-fallback {
+      color: #e2e8f0;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sender-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .name-row {
+      display: flex;
+      align-items: center;
+      gap: 0.34rem;
+      flex-wrap: wrap;
+    }
+
+    .gifter-name {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #f8fafc;
+      letter-spacing: 0.005em;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .verified {
+      width: 0.9rem;
+      height: 0.9rem;
+      flex-shrink: 0;
+      display: none;
+      color: #e2b857;
+    }
+
+    .badges {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.28rem;
+      margin-top: 0.08rem;
+    }
+
+    .badge-icon {
+      height: 0.92rem;
+      width: auto;
+      display: block;
+    }
+
+    .badge-tag {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 0.375rem;
+      padding: 0.06rem 0.38rem;
+    }
+
+    .amount-pill {
+      flex-shrink: 0;
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(226, 184, 87, 0.10);
+      border: 1px solid rgba(226, 184, 87, 0.24);
+      color: #e8c670;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .divider {
+      margin-top: 0.72rem;
+      height: 1px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      display: none;
+    }
+
+    .meta-pills {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.36rem;
+      margin-top: 0.62rem;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.18rem 0.5rem;
+      border-radius: 0.375rem;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+    }
+
+    .meta-pill.unit {
+      background: rgba(226, 184, 87, 0.10);
+      border-color: rgba(226, 184, 87, 0.26);
+      color: #e8c670;
+    }
+
+    .meta-pill.priority {
+      background: rgba(236, 72, 153, 0.16);
+      border-color: rgba(244, 114, 182, 0.34);
+      color: #f9a8d4;
+    }
+
+    .unit-img {
+      width: 1rem;
+      height: 1rem;
+      object-fit: contain;
+      display: block;
+    }
+
+    .message {
+      margin-top: 0.65rem;
+      font-size: 0.98rem;
+      font-weight: 400;
+      line-height: 1.48;
+      color: #e2e8f0;
+      word-break: break-word;
+      display: none;
+    }
+
+    .message.is-hidden {
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    .stamp {
+      margin-top: 0.5rem;
+      text-align: right;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      display: none;
+    }
+
+    .timer-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .timer-bar {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(248, 250, 252, 0.85) 0%, #e2b857 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation-name: empFill;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes empFill {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="sender">
+        <div class="avatar-wrap">
+          <img class="avatar" id="avatar" alt="" />
+          <div class="avatar-fallback" id="avatarFallback">E</div>
+        </div>
+        <div class="sender-meta">
+          <div class="name-row">
+            <span class="gifter-name" id="gifterName">{{gifterName}}</span>
+            <svg class="verified" id="verifiedIcon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 1.2l1.8 1.3 2.2-.2.9 2.1 2 1-.4 2.2L15.4 9l-1.5 1.7.1 2.2-2.2.7-1.1 1.9-2.2-.6L6.3 15.5l-1.1-1.9-2.2-.7.1-2.2L1.6 9l.9-1.4-.4-2.2 2-1 .9-2.1 2.2.2L8 1.2zm-1 9.6l4.3-4.3-.9-.9L7 9 5.6 7.6l-.9.9L7 10.8z" />
+            </svg>
+          </div>
+          <div class="badges" id="badges"></div>
+        </div>
+      </div>
+      <div class="amount-pill" id="amountPill">{{formattedAmount}}</div>
+    </div>
+
+    <div class="divider" id="divider"></div>
+    <div class="meta-pills" id="metaPills"></div>
+    <div class="message" id="message">{{message}}</div>
+    <div class="stamp" id="stamp">{{timestamp}}</div>
+
+    <div class="timer-track">
+      <div class="timer-bar" id="timerBar"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var nameRaw = "{{gifterName}}".trim();
+      var picRaw = "{{gifterPicture}}".trim();
+      var badgesRaw = "{{gifterBadges}}".trim();
+      var isVerified = "{{isGifterVerified}}" === "true";
+      var isPriority = "{{isPriority}}" === "true";
+      var isHidden = "{{isHiddenMessage}}" === "true";
+      var pollOption = "{{pollingOptionTitle}}".trim();
+      var unitName = "{{unitName}}".trim();
+      var unitImg = "{{unitImageUrl}}".trim();
+      var unitQty = Number({{unitQuantity}}) || 0;
+      var messageRaw = "{{message}}".trim();
+      var showStamp = "{{showTimestamp}}" === "true";
+      var stampRaw = "{{timestamp}}".trim();
+      var durationSec = Number({{mediaDuration}});
+
+      var BADGE_ICON_URLS = {
+        "Tako Verified Partner": "https://tako.id/images/badges/partnered-creator.png",
+        "Tako Verified Creator": "https://tako.id/images/badges/verified-creator.png",
+        "Rich Rich Club": "https://tako.id/images/badges/king.png",
+        "Charity": "https://tako.id/images/badges/charity.png",
+        "VTuber": "https://tako.id/images/badges/vtuber.png",
+        "Tako Team": "https://tako.id/images/badges/admin.png"
+      };
+
+      var avatar = document.getElementById("avatar");
+      var avatarFallback = document.getElementById("avatarFallback");
+      var initial = nameRaw && nameRaw.indexOf("{{") === -1 ? nameRaw.charAt(0).toUpperCase() : "E";
+      avatarFallback.textContent = initial;
+
+      if (picRaw && picRaw.indexOf("{{") === -1 && picRaw.indexOf("http") === 0) {
+        avatar.src = picRaw;
+        avatar.style.display = "block";
+        avatarFallback.style.display = "none";
+        avatar.onerror = function () {
+          avatar.style.display = "none";
+          avatarFallback.style.display = "flex";
+        };
+      }
+
+      if (isVerified) {
+        document.getElementById("verifiedIcon").style.display = "inline-block";
+      }
+
+      var badgesEl = document.getElementById("badges");
+      if (badgesRaw && badgesRaw.indexOf("{{") === -1) {
+        var list = badgesRaw.split(",");
+        var rendered = 0;
+        for (var i = 0; i < list.length; i++) {
+          var item = list[i].trim();
+          if (!item) continue;
+          var iconUrl = item.indexOf("http") === 0 ? item : (BADGE_ICON_URLS[item] || "");
+          if (iconUrl) {
+            var img = document.createElement("img");
+            img.className = "badge-icon";
+            img.src = iconUrl;
+            img.alt = item;
+            badgesEl.appendChild(img);
+          } else {
+            var tag = document.createElement("span");
+            tag.className = "badge-tag";
+            tag.textContent = item;
+            badgesEl.appendChild(tag);
+          }
+          rendered++;
+        }
+        if (rendered > 0) {
+          badgesEl.style.display = "flex";
+        }
+      }
+
+      var metaPills = document.getElementById("metaPills");
+      var hasMeta = false;
+      if (isPriority) {
+        var pr = document.createElement("span");
+        pr.className = "meta-pill priority";
+        pr.textContent = "Prioritas";
+        metaPills.appendChild(pr);
+        hasMeta = true;
+      }
+      if (pollOption && pollOption.indexOf("{{") === -1) {
+        var po = document.createElement("span");
+        po.className = "meta-pill";
+        po.textContent = pollOption;
+        metaPills.appendChild(po);
+        hasMeta = true;
+      }
+      if (unitName && unitName.indexOf("{{") === -1 && unitQty > 0) {
+        var up = document.createElement("span");
+        up.className = "meta-pill unit";
+        if (unitImg && unitImg.indexOf("{{") === -1 && unitImg.indexOf("http") === 0) {
+          var ui = document.createElement("img");
+          ui.className = "unit-img";
+          ui.src = unitImg;
+          ui.alt = unitName;
+          up.appendChild(ui);
+        }
+        var ut = document.createElement("span");
+        ut.textContent = unitQty + "x " + unitName;
+        up.appendChild(ut);
+        metaPills.appendChild(up);
+        hasMeta = true;
+      }
+      if (hasMeta) {
+        metaPills.style.display = "flex";
+      }
+
+      var msgEl = document.getElementById("message");
+      var hasMessage = false;
+      if (isHidden) {
+        msgEl.textContent = "Pesan disembunyikan";
+        msgEl.className = "message is-hidden";
+        msgEl.style.display = "block";
+        hasMessage = true;
+      } else if (messageRaw && messageRaw.indexOf("{{") === -1) {
+        msgEl.textContent = messageRaw;
+        msgEl.className = "message";
+        msgEl.style.display = "block";
+        hasMessage = true;
+      }
+
+      if (hasMeta || hasMessage) {
+        document.getElementById("divider").style.display = "block";
+      }
+
+      var stampEl = document.getElementById("stamp");
+      if (showStamp && stampRaw && stampRaw.indexOf("{{") === -1) {
+        stampEl.textContent = stampRaw;
+        stampEl.style.display = "block";
+      }
+
+      var timerBar = document.getElementById("timerBar");
+      var safeSec = isFinite(durationSec) && durationSec > 0 ? durationSec : 15;
+      timerBar.style.animationDuration = safeSec + "s";
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+/* Emperor Penguin Ch. — Custom OBS CSS for Tako Alert & Mediashare */
+html,
+body {
+  background: transparent !important;
+  background-color: transparent !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+}
+
+::-webkit-scrollbar {
+  display: none !important;
+}
+
+body > main,
+#__next > main,
+main.flex-col.gap-4 {
+  padding: 12px !important;
+  gap: 10px !important;
+}
+
+section.trail-shadow,
+section.bg-blue-primary,
+div.overlay-shadow {
+  position: relative !important;
+  background: rgba(15, 20, 30, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  color: #f8fafc !important;
+  overflow: hidden !important;
+  --tw-shadow: 0 12px 26px rgba(0, 0, 0, 0.45) !important;
+  --tw-shadow-color: transparent !important;
+}
+
+section.trail-shadow::before,
+section.bg-blue-primary::before,
+div.overlay-shadow::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20px;
+  width: 44px;
+  height: 2px;
+  border-radius: 999px;
+  background: #e2b857;
+  opacity: 0.88;
+  z-index: 3;
+}
+
+section.trail-shadow > main,
+section.bg-blue-primary > main,
+div.overlay-shadow > main {
+  padding: 18px 22px 20px !important;
+}
+
+section.trail-shadow,
+section.trail-shadow *,
+section.bg-blue-primary *,
+div.overlay-shadow * {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+}
+
+.bg-blue-primary,
+.bg-blue-secondary,
+.bg-pink-primary,
+.bg-purple-primary,
+.bg-grayscale-50 {
+  background-color: rgba(15, 20, 30, 0.94) !important;
+}
+
+.border-blue-secondary,
+.border-black {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Highlight accents in champagne gold */
+[style*="color"],
+.tabular-nums {
+  color: #e2b857 !important;
+}
+
+/* Mediashare video progress bar (prevent dark obsidian override from .bg-blue-primary) */
+div.origin-left.bg-blue-primary.will-change-transform {
+  background: linear-gradient(90deg, #f8fafc 0%, #e2b857 100%) !important;
+}
+
+/* Turn Tako's full-card alert timer overlay into a sleek 3px bottom gold countdown bar */
+div[style*="fill-progress-bar"],
+div.pointer-events-none.origin-left.bg-white\/10 {
+  top: auto !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 3px !important;
+  width: 100% !important;
+  border-radius: 0 !important;
+  background: linear-gradient(90deg, #f8fafc 0%, #e2b857 100%) !important;
+  opacity: 0.92 !important;
+  transform-origin: left center !important;
+  z-index: 4 !important;
+}
+
+/* Subtle refined test/priority/admin footer strip */
+section.trail-shadow > div.text-center.text-white,
+section.bg-blue-primary > div.text-center.text-white,
+div.overlay-shadow > div.text-center.text-white {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #94a3b8 !important;
+}
+
+section.trail-shadow > div.text-center.text-white > div,
+section.bg-blue-primary > div.text-center.text-white > div,
+div.overlay-shadow > div.text-center.text-white > div {
+  background: transparent !important;
+  color: #94a3b8 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  padding: 6px 14px !important;
+}
+
+/* Keep Tako Custom HTML iframe transparent & unstyled with unclipped shadow */
+iframe[srcdoc] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  display: block !important;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.48)) !important;
+}
+
+iframe[src*="youtube"],
+iframe[src*="tiktok"],
+video {
+  border-radius: 12px !important;
+}

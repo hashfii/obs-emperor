@@ -1,0 +1,175 @@
+/* Emperor Penguin Ch. — Custom OBS CSS for Tako Leaderboard (v3 Quiet Luxury) */
+html,
+body {
+  height: 100% !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+}
+
+::-webkit-scrollbar {
+  display: none !important;
+}
+
+body > main {
+  min-height: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  padding: 12px !important;
+  margin: 0 !important;
+  gap: 0 !important;
+}
+
+body > main > main {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+section.trail-shadow,
+section.bg-blue-primary,
+div.overlay-shadow {
+  position: relative !important;
+  width: 100% !important;
+  background: linear-gradient(180deg, rgba(18, 24, 36, 0.96) 0%, rgba(12, 16, 24, 0.97) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 16px !important;
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  color: #f8fafc !important;
+  overflow: hidden !important;
+  --tw-shadow: 0 12px 24px rgba(0, 0, 0, 0.44) !important;
+  --tw-shadow-color: transparent !important;
+}
+
+section.trail-shadow > main,
+section.bg-blue-primary > main,
+div.overlay-shadow > main {
+  padding: 12px 14px 13px !important;
+  gap: 8px !important;
+}
+
+section.trail-shadow,
+section.trail-shadow * {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+}
+
+section.trail-shadow header {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-align: left !important;
+  color: #f8fafc !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.25 !important;
+  padding-bottom: 6px !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
+section.trail-shadow main > main {
+  background: transparent !important;
+  border-radius: 8px !important;
+  gap: 2px !important;
+  padding: 0 !important;
+}
+
+section.trail-shadow article {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  padding: 5px 7px !important;
+  border-radius: 8px !important;
+  gap: 8px !important;
+  align-items: center !important;
+  color: #e2e8f0 !important;
+  background: transparent !important;
+}
+
+section.trail-shadow article:first-child {
+  font-weight: 600 !important;
+  color: #f8fafc !important;
+  background: rgba(226, 184, 87, 0.05) !important;
+}
+
+/* Neutralize Tako's bright colored row overlay */
+section.trail-shadow article > div.absolute.inset-0 {
+  opacity: 0 !important;
+}
+
+/* Rank badges */
+section.trail-shadow article > div > div:first-child {
+  width: 20px !important;
+  height: 20px !important;
+  font-family: 'Cascadia Code', Consolas, monospace !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  color: #94a3b8 !important;
+}
+
+section.trail-shadow article:first-child > div > div:first-child {
+  background: rgba(226, 184, 87, 0.18) !important;
+  border-color: rgba(226, 184, 87, 0.36) !important;
+  color: #e8c670 !important;
+}
+
+section.trail-shadow article:nth-child(2) > div > div:first-child {
+  background: rgba(226, 232, 240, 0.12) !important;
+  border-color: rgba(226, 232, 240, 0.24) !important;
+  color: #e2e8f0 !important;
+}
+
+section.trail-shadow article:nth-child(3) > div > div:first-child {
+  background: rgba(205, 148, 102, 0.14) !important;
+  border-color: rgba(205, 148, 102, 0.30) !important;
+  color: #d9a679 !important;
+}
+
+/* Avatars & badges inside rows */
+section.trail-shadow article img.rounded-full {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+section.trail-shadow article img.h-6 {
+  height: 14px !important;
+}
+
+/* Amount text */
+section.trail-shadow .tabular-nums,
+section.trail-shadow [style*="color"] {
+  font-family: 'Cascadia Code', Consolas, monospace !important;
+  font-size: 11.5px !important;
+  font-variant-numeric: tabular-nums !important;
+  color: #cbd5e1 !important;
+  white-space: nowrap !important;
+}
+
+section.trail-shadow article:first-child .tabular-nums,
+section.trail-shadow article:first-child [style*="color"] {
+  color: #e8c670 !important;
+}
+
+/* Empty state */
+section.trail-shadow p.italic {
+  font-size: 12px !important;
+  font-style: normal !important;
+  color: #64748b !important;
+  padding: 8px 4px !important;
+  text-align: center !important;
+  opacity: 1 !important;
+}
+
+/* Transparent passthrough for Tako Tema Kustom HTML iframe */
+iframe[srcdoc] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  display: block !important;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45)) !important;
+}

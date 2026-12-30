@@ -1,0 +1,946 @@
+<html>
+<head>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      color: #f8fafc;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .np-card {
+      position: relative;
+      width: 100%;
+      height: 164px;
+      border-radius: 24px;
+      background: rgba(15, 20, 30, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      padding: 16px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .np-ambient {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(240px 140px at 14% 38%, rgba(226, 184, 87, 0.14), transparent 72%),
+        radial-gradient(200px 120px at 92% 96%, rgba(226, 184, 87, 0.06), transparent 70%);
+      transition: opacity 400ms ease;
+    }
+
+    .np-card.is-paused .np-ambient {
+      opacity: 0.45;
+    }
+
+    .np-card.is-idle .np-ambient {
+      opacity: 0.28;
+    }
+
+    .np-main {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 84px;
+      min-width: 0;
+    }
+
+    .art-wrap {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      background: rgba(9, 12, 18, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.42);
+      transform: scale(1);
+      filter: saturate(1) brightness(1);
+      transition:
+        transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 360ms ease,
+        box-shadow 360ms ease;
+    }
+
+    .np-card.is-paused .art-wrap {
+      transform: scale(0.94);
+      filter: saturate(0.5) brightness(0.84);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.34);
+    }
+
+    .art-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(226, 184, 87, 0.10), transparent 70%),
+        #0a0e16;
+      transition: opacity 260ms ease;
+    }
+
+    .art-fallback svg {
+      width: 30px;
+      height: 30px;
+      color: rgba(203, 213, 225, 0.56);
+      display: block;
+    }
+
+    .art-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 260ms ease;
+      display: block;
+    }
+
+    .art-wrap.has-art .art-img {
+      opacity: 1;
+    }
+
+    .art-wrap.has-art .art-fallback {
+      opacity: 0;
+    }
+
+    .np-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      height: 82px;
+    }
+
+    .np-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      height: 18px;
+      margin-bottom: 3px;
+      min-width: 0;
+    }
+
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      color: #e2b857;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+
+    .np-card.is-paused .source-badge,
+    .np-card.is-idle .source-badge {
+      color: #94a3b8;
+    }
+
+    .source-icon {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .top-right {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      min-width: 0;
+      flex-shrink: 1;
+    }
+
+    .status-pills {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      line-height: 1;
+      padding: 2.5px 5px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .status-pill.admin {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.36);
+      color: #fca5a5;
+    }
+
+    .status-pill.priority {
+      background: rgba(236, 72, 153, 0.18);
+      border: 1px solid rgba(244, 114, 182, 0.36);
+      color: #f9a8d4;
+    }
+
+    .status-pill.replay {
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.36);
+      color: #fde047;
+    }
+
+    .eq-indicator {
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2.5px;
+      width: 14px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    .np-card.is-playing .eq-indicator {
+      display: inline-flex;
+    }
+
+    .eq-indicator i {
+      display: block;
+      width: 2.5px;
+      height: 4px;
+      border-radius: 999px;
+      background: #e2b857;
+      transform-origin: bottom;
+    }
+
+    .np-card.is-playing .eq-indicator i:nth-child(1) {
+      animation: eqBounce1 0.85s ease-in-out infinite;
+    }
+
+    .np-card.is-playing .eq-indicator i:nth-child(2) {
+      animation: eqBounce2 0.72s ease-in-out infinite 0.12s;
+    }
+
+    .np-card.is-playing .eq-indicator i:nth-child(3) {
+      animation: eqBounce3 0.94s ease-in-out infinite 0.24s;
+    }
+
+    @keyframes eqBounce1 {
+      0%, 100% { height: 4px; opacity: 0.7; }
+      50% { height: 11px; opacity: 1; }
+    }
+
+    @keyframes eqBounce2 {
+      0%, 100% { height: 6px; opacity: 0.8; }
+      45% { height: 12px; opacity: 1; }
+      80% { height: 3px; opacity: 0.65; }
+    }
+
+    @keyframes eqBounce3 {
+      0%, 100% { height: 3px; opacity: 0.65; }
+      55% { height: 10px; opacity: 1; }
+    }
+
+    .paused-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: #94a3b8;
+      text-transform: uppercase;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .paused-bars {
+      display: inline-flex;
+      gap: 2px;
+      align-items: center;
+    }
+
+    .paused-bars i {
+      display: block;
+      width: 1.5px;
+      height: 6px;
+      border-radius: 1px;
+      background: #94a3b8;
+    }
+
+    .np-card.is-paused .paused-pill {
+      display: inline-flex;
+    }
+
+    .marquee-box {
+      width: 100%;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .marquee-box.is-scrolling {
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 94%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 94%, transparent 100%);
+    }
+
+    .marquee-track {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .marquee-box.is-scrolling .marquee-track {
+      animation: marqueeSlide var(--marquee-dur, 12s) linear infinite;
+    }
+
+    .marquee-copy {
+      display: inline-block;
+      padding-right: 0;
+    }
+
+    .marquee-box.is-scrolling .marquee-copy {
+      padding-right: 42px;
+    }
+
+    .marquee-dup {
+      display: none;
+      padding-right: 42px;
+    }
+
+    .marquee-box.is-scrolling .marquee-dup {
+      display: inline-block;
+    }
+
+    @keyframes marqueeSlide {
+      0%, 18% { transform: translateX(0); }
+      82%, 100% { transform: translateX(calc(-1 * var(--marquee-shift, 0px))); }
+    }
+
+    .track-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 22px;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+    }
+
+    .np-card.is-idle .track-title {
+      color: #cbd5e1;
+      font-weight: 600;
+      font-size: 15.5px;
+    }
+
+    .track-artist {
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 18px;
+      color: #cbd5e1;
+    }
+
+    .np-card.is-idle .track-artist {
+      color: #94a3b8;
+      font-size: 12.5px;
+    }
+
+    .track-sub {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 16px;
+      color: #94a3b8;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .track-sub-name {
+      color: #e2e8f0;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .verified-svg {
+      width: 12px;
+      height: 12px;
+      color: #e2b857;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .inline-badge {
+      height: 13px;
+      width: auto;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .np-scrubber {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 4px;
+    }
+
+    .progress-track {
+      position: relative;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: visible;
+    }
+
+    .progress-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f8fafc 0%, #e2b857 100%);
+      transition: width 220ms linear, background 280ms ease;
+    }
+
+    .np-card.is-paused .progress-fill,
+    .np-card.is-idle .progress-fill {
+      background: #64748b;
+    }
+
+    .progress-dot {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f8fafc;
+      transform: translate(-50%, -50%) scale(1);
+      box-shadow: 0 0 8px rgba(226, 184, 87, 0.45);
+      transition: left 220ms linear, opacity 220ms ease, transform 220ms ease, background 220ms ease, box-shadow 220ms ease;
+    }
+
+    .np-card.is-paused .progress-dot {
+      background: #94a3b8;
+      box-shadow: none;
+      transform: translate(-50%, -50%) scale(0.88);
+    }
+
+    .np-card.is-idle .progress-dot {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0);
+    }
+
+    .time-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 11px;
+      line-height: 14px;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+    }
+
+    .time-elapsed,
+    .time-total {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .next-ticker {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      font-size: 9.5px;
+      letter-spacing: 0.03em;
+      color: #94a3b8;
+      transition: opacity 220ms ease;
+    }
+
+    .next-label {
+      color: #e2b857;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      flex-shrink: 0;
+    }
+
+    .next-title {
+      color: #cbd5e1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .next-count {
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .next-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 7.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1;
+      padding: 1.5px 4px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .next-badge.admin {
+      background: rgba(239, 68, 68, 0.20);
+      border: 1px solid rgba(248, 113, 113, 0.36);
+      color: #fca5a5;
+    }
+
+    .next-badge.priority {
+      background: rgba(236, 72, 153, 0.20);
+      border: 1px solid rgba(244, 114, 182, 0.36);
+      color: #f9a8d4;
+    }
+
+    .next-badge.replay {
+      background: rgba(234, 179, 8, 0.18);
+      border: 1px solid rgba(250, 204, 21, 0.36);
+      color: #fde047;
+    }
+  </style>
+</head>
+<body>
+  <div class="np-card is-idle" id="npCard">
+    <div class="np-ambient" aria-hidden="true"></div>
+
+    <div class="np-main">
+      <div class="art-wrap" id="artWrap">
+        <div class="art-fallback">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+          </svg>
+        </div>
+        <img class="art-img" id="artImg" alt="" />
+      </div>
+
+      <div class="np-meta">
+        <div class="np-top-row">
+          <div class="source-badge">
+            <svg class="source-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+            </svg>
+            <span id="sourceLabel">SONG SHARE</span>
+          </div>
+
+          <div class="top-right">
+            <div class="status-pills" id="nowStatus"></div>
+            <div class="eq-indicator" aria-hidden="true">
+              <i></i><i></i><i></i>
+            </div>
+            <div class="paused-pill" aria-hidden="true">
+              <span class="paused-bars"><i></i><i></i></span>
+              <span>Paused</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="marquee-box track-title" id="titleBox">
+          <div class="marquee-track">
+            <span class="marquee-copy" id="titleText">Tidak ada lagu</span>
+            <span class="marquee-dup" aria-hidden="true" id="titleDup">Tidak ada lagu</span>
+          </div>
+        </div>
+
+        <div class="marquee-box track-artist" id="artistBox">
+          <div class="marquee-track">
+            <span class="marquee-copy" id="artistText">Kirim request di tako.id/Emperor</span>
+            <span class="marquee-dup" aria-hidden="true" id="artistDup">Kirim request di tako.id/Emperor</span>
+          </div>
+        </div>
+
+        <div class="track-sub" id="requesterRow"></div>
+      </div>
+    </div>
+
+    <div class="np-scrubber">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+        <div class="progress-dot" id="progressDot"></div>
+      </div>
+
+      <div class="time-row">
+        <span class="time-elapsed" id="elapsedText">--:--</span>
+        <div class="next-ticker" id="nextTicker"></div>
+        <span class="time-total" id="durationText">--:--</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var cardEl = document.getElementById("npCard");
+      var artWrap = document.getElementById("artWrap");
+      var artImg = document.getElementById("artImg");
+      var sourceLabelEl = document.getElementById("sourceLabel");
+      var nowStatusEl = document.getElementById("nowStatus");
+      var titleBox = document.getElementById("titleBox");
+      var titleText = document.getElementById("titleText");
+      var titleDup = document.getElementById("titleDup");
+      var artistBox = document.getElementById("artistBox");
+      var artistText = document.getElementById("artistText");
+      var artistDup = document.getElementById("artistDup");
+      var requesterRow = document.getElementById("requesterRow");
+      var progressFill = document.getElementById("progressFill");
+      var progressDot = document.getElementById("progressDot");
+      var elapsedEl = document.getElementById("elapsedText");
+      var durationEl = document.getElementById("durationText");
+      var nextTicker = document.getElementById("nextTicker");
+
+      var VERIFIED_PATH = "M8 1.2l1.8 1.3 2.2-.2.9 2.1 2 1-.4 2.2L15.4 9l-1.5 1.7.1 2.2-2.2.7-1.1 1.9-2.2-.6L6.3 15.5l-1.1-1.9-2.2-.7.1-2.2L1.6 9l.9-1.4-.4-2.2 2-1 .9-2.1 2.2.2L8 1.2zm-1 9.6l4.3-4.3-.9-.9L7 9 5.6 7.6l-.9.9L7 10.8z";
+      var lastCover = "";
+      var lastQueues = [];
+      var tickerIdx = 0;
+      var lastTickerSig = "";
+
+      function fmtSec(sec) {
+        var s = Math.max(0, Math.floor(Number(sec) || 0));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+      }
+
+      function updateMarquee(boxEl, copyEl, dupEl, text) {
+        var safeText = String(text || "");
+        if (copyEl.textContent !== safeText) {
+          copyEl.textContent = safeText;
+          dupEl.textContent = safeText;
+        }
+        boxEl.classList.remove("is-scrolling");
+        boxEl.style.removeProperty("--marquee-shift");
+        boxEl.style.removeProperty("--marquee-dur");
+        if (!safeText) return;
+        requestAnimationFrame(function () {
+          var boxW = boxEl.clientWidth;
+          var copyW = copyEl.scrollWidth;
+          if (boxW > 0 && copyW > boxW + 4) {
+            var shift = copyW + 42;
+            var dur = Math.max(9, Math.min(26, shift / 28));
+            boxEl.style.setProperty("--marquee-shift", shift + "px");
+            boxEl.style.setProperty("--marquee-dur", dur.toFixed(2) + "s");
+            boxEl.classList.add("is-scrolling");
+          }
+        });
+      }
+
+      function makeVerifiedIcon() {
+        var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 16 16");
+        svg.setAttribute("fill", "currentColor");
+        svg.setAttribute("class", "verified-svg");
+        svg.setAttribute("aria-hidden", "true");
+        var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", VERIFIED_PATH);
+        svg.appendChild(p);
+        return svg;
+      }
+
+      function appendBadgeIcons(parent, badgeItems, badgeUrlsCsv) {
+        if (Array.isArray(badgeItems) && badgeItems.length > 0) {
+          for (var i = 0; i < badgeItems.length; i++) {
+            var b = badgeItems[i];
+            if (b && b.url && String(b.url).indexOf("http") === 0) {
+              var im = document.createElement("img");
+              im.className = "inline-badge";
+              im.src = b.url;
+              im.alt = b.title || "";
+              parent.appendChild(im);
+            }
+          }
+          return;
+        }
+        var raw = String(badgeUrlsCsv || "").trim();
+        if (raw && raw.indexOf("{{") === -1) {
+          var parts = raw.split(",");
+          for (var j = 0; j < parts.length; j++) {
+            var u = parts[j].trim();
+            if (u && u.indexOf("http") === 0) {
+              var im2 = document.createElement("img");
+              im2.className = "inline-badge";
+              im2.src = u;
+              im2.alt = "";
+              parent.appendChild(im2);
+            }
+          }
+        }
+      }
+
+      function renderStatusPills(container, song) {
+        container.innerHTML = "";
+        if (!song || typeof song !== "object") {
+          container.style.display = "none";
+          return;
+        }
+        var count = 0;
+        if (String(song.isFromAdmin) === "true") {
+          var a = document.createElement("span");
+          a.className = "status-pill admin";
+          a.textContent = "Admin";
+          container.appendChild(a);
+          count++;
+        }
+        if (String(song.isPriority) === "true") {
+          var pr = document.createElement("span");
+          pr.className = "status-pill priority";
+          pr.textContent = "Prioritas";
+          container.appendChild(pr);
+          count++;
+        }
+        if (String(song.isReplay) === "true") {
+          var rp = document.createElement("span");
+          rp.className = "status-pill replay";
+          rp.textContent = "Replay";
+          container.appendChild(rp);
+          count++;
+        }
+        container.style.display = count > 0 ? "inline-flex" : "none";
+      }
+
+      function renderTicker() {
+        if (!lastQueues || lastQueues.length === 0) {
+          nextTicker.style.display = "none";
+          nextTicker.innerHTML = "";
+          lastTickerSig = "";
+          return;
+        }
+        if (tickerIdx >= lastQueues.length) tickerIdx = 0;
+        var q = lastQueues[tickerIdx] || {};
+        var sig = tickerIdx + "|" + lastQueues.length + "|" + (q.title || "") + "|" + String(q.isFromAdmin) + "|" + String(q.isPriority) + "|" + String(q.isReplay);
+        if (sig === lastTickerSig) return;
+        lastTickerSig = sig;
+
+        nextTicker.innerHTML = "";
+        var lbl = document.createElement("span");
+        lbl.className = "next-label";
+        lbl.textContent = "NEXT \u00B7";
+        nextTicker.appendChild(lbl);
+
+        var t = document.createElement("span");
+        t.className = "next-title";
+        t.textContent = String(q.title || "Song");
+        nextTicker.appendChild(t);
+
+        if (String(q.isFromAdmin) === "true") {
+          var ba = document.createElement("span");
+          ba.className = "next-badge admin";
+          ba.textContent = "ADMIN";
+          nextTicker.appendChild(ba);
+        } else if (String(q.isPriority) === "true") {
+          var bp = document.createElement("span");
+          bp.className = "next-badge priority";
+          bp.textContent = "PRIO";
+          nextTicker.appendChild(bp);
+        } else if (String(q.isReplay) === "true") {
+          var br = document.createElement("span");
+          br.className = "next-badge replay";
+          br.textContent = "REPLAY";
+          nextTicker.appendChild(br);
+        }
+
+        if (lastQueues.length > 1) {
+          var cnt = document.createElement("span");
+          cnt.className = "next-count";
+          cnt.textContent = (tickerIdx + 1) + "/" + lastQueues.length;
+          nextTicker.appendChild(cnt);
+        }
+
+        nextTicker.style.display = "inline-flex";
+      }
+
+      setInterval(function () {
+        if (lastQueues.length > 1) {
+          tickerIdx = (tickerIdx + 1) % lastQueues.length;
+          renderTicker();
+        }
+      }, 5000);
+
+      artImg.onload = function () {
+        artWrap.classList.add("has-art");
+      };
+      artImg.onerror = function () {
+        artWrap.classList.remove("has-art");
+      };
+
+      function render(v) {
+        if (!v) return;
+        var np = (v.nowPlaying && typeof v.nowPlaying === "object") ? v.nowPlaying : null;
+        var titleRaw = String(v.songTitle || (np && np.title) || v.title || "").trim();
+        var hasSong = Boolean(np || (titleRaw && titleRaw.indexOf("{{") === -1));
+        var inGap = String(v.isInGap) === "true";
+
+        lastQueues = Array.isArray(v.queues) ? v.queues : (Array.isArray(v.queue) ? v.queue : []);
+
+        if (!hasSong && !inGap) {
+          cardEl.className = "np-card is-idle";
+          sourceLabelEl.textContent = "SONG SHARE";
+          nowStatusEl.style.display = "none";
+          artWrap.classList.remove("has-art");
+          lastCover = "";
+          updateMarquee(titleBox, titleText, titleDup, "Tidak ada lagu");
+          updateMarquee(artistBox, artistText, artistDup, "Kirim request di tako.id/Emperor");
+          requesterRow.style.display = "none";
+          requesterRow.innerHTML = "";
+          progressFill.style.width = "0%";
+          progressDot.style.left = "0%";
+          elapsedEl.textContent = "--:--";
+          durationEl.textContent = "--:--";
+          renderTicker();
+          return;
+        }
+
+        if (inGap && !hasSong) {
+          cardEl.className = "np-card is-paused";
+          sourceLabelEl.textContent = "NEXT UP";
+          nowStatusEl.style.display = "none";
+          artWrap.classList.remove("has-art");
+          lastCover = "";
+          updateMarquee(titleBox, titleText, titleDup, v.gapText || "Lagu berikutnya...");
+          updateMarquee(artistBox, artistText, artistDup, "Menunggu antrian lagu");
+          requesterRow.style.display = "none";
+          requesterRow.innerHTML = "";
+          progressFill.style.width = "0%";
+          progressDot.style.left = "0%";
+          elapsedEl.textContent = "00:00";
+          durationEl.textContent = "--:--";
+          renderTicker();
+          return;
+        }
+
+        var isPaused = String(v.isPaused) === "true";
+        var isPlaying = String(v.isPlaying) === "true" && !isPaused;
+        cardEl.className = "np-card" + (isPaused ? " is-paused" : (isPlaying ? " is-playing" : " is-paused"));
+        sourceLabelEl.textContent = "SONG SHARE";
+
+        renderStatusPills(nowStatusEl, np);
+
+        var coverUrl = String(v.songCoverArtUrl || (np && np.coverArtUrl) || "").trim();
+        if (coverUrl && coverUrl.indexOf("http") === 0) {
+          if (coverUrl !== lastCover) {
+            lastCover = coverUrl;
+            artWrap.classList.remove("has-art");
+            artImg.src = coverUrl;
+          }
+        } else {
+          lastCover = "";
+          artWrap.classList.remove("has-art");
+        }
+
+        updateMarquee(titleBox, titleText, titleDup, titleRaw || "Song Request");
+        updateMarquee(artistBox, artistText, artistDup, String(v.songArtist || (np && np.artist) || ""));
+
+        var reqName = String(v.requesterName || (np && np.senderName) || "").trim();
+        var reqVerified = String(v.isRequesterVerified) === "true" || Boolean(np && String(np.isSenderVerified) === "true");
+        requesterRow.innerHTML = "";
+        if (reqName && reqName.indexOf("{{") === -1) {
+          var pfx = document.createElement("span");
+          pfx.textContent = "Req: ";
+          var nm = document.createElement("span");
+          nm.className = "track-sub-name";
+          nm.textContent = reqName;
+          requesterRow.appendChild(pfx);
+          requesterRow.appendChild(nm);
+          if (reqVerified) requesterRow.appendChild(makeVerifiedIcon());
+          appendBadgeIcons(requesterRow, np && np.senderBadgeItems, v.requesterBadges);
+          requesterRow.style.display = "flex";
+        } else {
+          requesterRow.style.display = "none";
+        }
+
+        var pct = Math.max(0, Math.min(100, Number(v.progressPercent) || 0));
+        progressFill.style.width = pct + "%";
+        progressDot.style.left = pct + "%";
+        elapsedEl.textContent = v.formattedElapsed || fmtSec(v.elapsed);
+        durationEl.textContent = v.formattedDuration || (np && np.formattedDuration) || fmtSec(v.duration);
+
+        renderTicker();
+      }
+
+      if (window.takoOverlay && typeof window.takoOverlay.onUpdate === "function") {
+        window.takoOverlay.onUpdate(render);
+      } else {
+        render({
+          nowPlaying: {{nowPlaying}},
+          queues: {{queues}},
+          songTitle: "{{songTitle}}",
+          songArtist: "{{songArtist}}",
+          songCoverArtUrl: "{{songCoverArtUrl}}",
+          requesterName: "{{requesterName}}",
+          requesterBadges: "{{requesterBadges}}",
+          isRequesterVerified: "{{isRequesterVerified}}",
+          elapsed: {{elapsed}},
+          duration: {{duration}},
+          formattedElapsed: "{{formattedElapsed}}",
+          formattedDuration: "{{formattedDuration}}",
+          progressPercent: {{progressPercent}},
+          isPlaying: "{{isPlaying}}",
+          isPaused: "{{isPaused}}",
+          isInGap: "{{isInGap}}",
+          gapText: "{{gapText}}"
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

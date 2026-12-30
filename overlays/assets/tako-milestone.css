@@ -1,0 +1,109 @@
+/* Emperor Penguin Ch. — Custom OBS CSS for Tako Milestone (Sidebar Top, 420x84, 24px radius) */
+html,
+body {
+  height: 100% !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+}
+
+::-webkit-scrollbar {
+  display: none !important;
+}
+
+body > main {
+  height: 100% !important;
+  min-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  padding: 16px 20px 20px 20px !important;
+  margin: 0 !important;
+  gap: 0 !important;
+}
+
+body > main > main {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+section.trail-shadow,
+section.bg-blue-primary,
+div.overlay-shadow {
+  position: relative !important;
+  width: 100% !important;
+  height: 60px !important;
+  background: rgba(15, 20, 30, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  color: #f8fafc !important;
+  overflow: hidden !important;
+  --tw-shadow: 0 12px 24px rgba(0, 0, 0, 0.36) !important;
+  --tw-shadow-color: transparent !important;
+}
+
+section.trail-shadow > main,
+section.bg-blue-primary > main,
+div.overlay-shadow > main {
+  height: 100% !important;
+  padding: 8px 18px !important;
+  gap: 4px !important;
+  justify-content: center !important;
+}
+
+section.trail-shadow,
+section.trail-shadow * {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+}
+
+section.trail-shadow p,
+section.trail-shadow h1,
+section.trail-shadow h2,
+section.trail-shadow h3 {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  color: #f8fafc !important;
+  line-height: 1.25 !important;
+}
+
+section.trail-shadow [style*="color"],
+section.trail-shadow .tabular-nums,
+section.trail-shadow .font-bold,
+section.trail-shadow span {
+  font-family: 'Cascadia Code', Consolas, monospace !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: #e8c670 !important;
+}
+
+section.trail-shadow div.h-4,
+section.trail-shadow div.h-3,
+section.trail-shadow div.h-2,
+section.trail-shadow div.bg-white\/10,
+section.trail-shadow div.bg-white\/20 {
+  height: 5px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.10) !important;
+  overflow: hidden !important;
+}
+
+section.trail-shadow div.bg-green-primary,
+section.trail-shadow div.h-full {
+  background: linear-gradient(90deg, #f1f5f9 0%, #e2b857 100%) !important;
+  border-radius: 999px !important;
+}
+
+iframe[srcdoc] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  display: block !important;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.36)) !important;
+}

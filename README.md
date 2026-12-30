@@ -1,12 +1,14 @@
 # obs-emperor
 
-Backup konfigurasi **OBS Studio** (Profile, Scene Collection, custom HTML overlays, dan Windows Now Playing bridge) untuk channel YouTube **Emperor Penguin Ch.**
+Backup konfigurasi **OBS Studio** (Profile, Scene Collection, custom HTML overlays, Tema Kustom Tako, custom stinger transition, Stream Deck remote, pre-live script, thumbnail kit, dan Windows Now Playing bridge) untuk channel YouTube **Emperor Penguin Ch.**
 
 - **Target platform:** YouTube Live (`RTMPS`)
 - **Video:** `1920×1080 @ 60fps` (NV12 / Rec.709 / Partial)
-- **Encoder:** `h265_texture_amf` (bitrate `20000 kbps`, keyframe `2s`, recording `CQP` `hybrid_mp4`)
-- **Audio:** `48000 Hz` Stereo, AAC `320 kbps` (Track 1)
-- **Estetika overlay:** *Matte obsidian* (`#0a0d13`), *porcelain white* (`#f8fafc`), *champagne gold* (`#e2b857`), dengan logo pictorial modern Emperor Penguin dan transisi antar-scene *pixel-locked* (`0px` shift).
+- **Encoder:** `h265_texture_amf` (bitrate `20000 kbps`, keyframe `2s`, recording `CQP` `hybrid_mp4`, Replay Buffer `90s`, Multi-Track `RecTracks=3`)
+- **Audio:** `48000 Hz` Stereo, AAC `320 kbps` (Track 1 Live, Track 2 VOD tanpa musik berhak cipta)
+- **Estetika overlay:** *Quiet Luxury* — *matte obsidian* (`#0a0d13`), *porcelain white* (`#f8fafc`), *champagne gold* (`#e2b857`), dengan logo pictorial modern Emperor Penguin dan **24px Swiss Grid** *pixel-locked* (`0px` shift).
+
+> **Catatan keamanan:** Semua `overlay_key` Tako dan kredensial stream telah dihapus / diganti placeholder **`YOUR_TAKO_OVERLAY_KEY`**.
 
 ---
 
@@ -16,134 +18,90 @@ Backup konfigurasi **OBS Studio** (Profile, Scene Collection, custom HTML overla
 obs-emperor/
 ├── profile/
 │   └── Emperor/
-│       ├── basic.ini                 # Konfigurasi output, video, audio, & profil Emperor
-│       ├── recordEncoder.json        # Setting encoder recording (CQP)
-│       ├── service.json              # Setting YouTube - RTMPS (tanpa stream key)
-│       └── streamEncoder.json        # Setting encoder streaming (bitrate 20000 kbps)
+│       ├── basic.ini                 # Output, video, audio, Replay Buffer, Multi-Track
+│       ├── recordEncoder.json        # Encoder recording (CQP)
+│       ├── service.json              # YouTube - RTMPS (tanpa stream key)
+│       └── streamEncoder.json        # Encoder streaming (20000 kbps)
 ├── scenes/
-│   └── Emperor.json                  # Scene collection lengkap beserta filter audio & transisi
+│   └── Emperor.json                  # Scene collection lengkap (key Tako disanitasi)
 ├── overlays/
 │   ├── assets/
 │   │   ├── emperor-logo.png          # Logo pictorial Emperor Penguin Ch.
-│   │   └── stage-layout.css          # Stylesheet bersama (pixel-locked 1920×1080)
+│   │   ├── emperor-stinger.webm      # Custom VP9 alpha stinger transition (60fps, 0.8s)
+│   │   ├── stage-layout.css          # Layout 1920×1080 (24px Swiss Grid + footer cardless)
+│   │   ├── youtube-chat.css          # Custom OBS CSS untuk YouTube Live Chat
+│   │   ├── tako-base.css             # Custom OBS CSS untuk Alert & Mediashare
+│   │   ├── tako-leaderboard.css      # Custom OBS CSS untuk Leaderboard (bottom-right)
+│   │   ├── tako-milestone.css        # Custom OBS CSS untuk Milestone (60px header top-right)
+│   │   ├── tako-qr.css               # Custom OBS CSS untuk QR Code (24px bottom-left)
+│   │   └── tako-songshare.css        # Custom OBS CSS untuk Song Share (Now Playing twin)
+│   ├── tako-custom/
+│   │   ├── alert-mediashare.html     # Tema Kustom HTML v3 (Quiet Luxury, flush width)
+│   │   ├── leaderboard.html          # Tema Kustom HTML v3 (Top 10, rank #1–#3 halus)
+│   │   ├── milestone.html            # Tema Kustom HTML v3 (60px compact, radius 18px)
+│   │   └── songshare.html            # Tema Kustom HTML kembaran 1:1 Now Playing (420×164)
 │   ├── starting-soon.html            # 01 - Starting Soon (countdown 05:00)
 │   ├── just-chatting-bg.html         # 02 - Ngobrol (Just Chatting) + mic waveform
 │   ├── share-screen-bg.html          # 02 - Ngobrol (Share Screen) + compact mic bar
-│   ├── hud-overlay.html              # HUD Gaming/Coding (brand pill + mic waveform kiri bawah)
+│   ├── hud-overlay.html              # HUD Gaming/Coding (brand pill & waveform 24×24px)
 │   ├── brb.html                      # 05 - Be Right Back (paused monochrome waveform)
 │   ├── ending.html                   # 06 - Ending (CTA pills)
 │   ├── now-playing.html              # Widget Now Playing bergaya Apple Music (WebSocket)
+│   ├── topic-banner.html             # Banner topik sinkron dengan Stream Deck (port 4457)
 │   └── webcam-frame.html             # Frame webcam siap pakai (opsional)
 ├── now-playing/
-│   ├── server.py                     # Windows 11 SMTC -> WebSocket/HTTP bridge lokal
+│   ├── server.py                     # Windows 11 SMTC -> WebSocket/HTTP bridge (port 4456)
 │   ├── requirements.txt              # Dependensi Python (winrt)
-│   ├── start-now-playing.vbs         # Menjalankan bridge diam-diam (tanpa jendela cmd)
-│   ├── start-now-playing.bat         # Menjalankan bridge di konsol (untuk debug)
-│   ├── stop-now-playing.bat          # Menghentikan bridge
-│   └── install-autostart.bat         # Opsional: pasang shortcut auto-start Windows
+│   └── *.bat / *.vbs                 # Launcher, stop, & autostart opsional
+├── stream-deck/
+│   ├── server.mjs                    # Emperor Stream Deck LAN remote (port 4457)
+│   ├── public/index.html             # UI remote HP (scene, audio, topic, clip, panic BRB)
+│   └── *.bat / *.vbs                 # Launcher & stop
+├── scripts/
+│   ├── siap-live.ps1 / .bat          # Skrip persiapan go-live otomatis
+│   ├── build-stinger.py              # Generator emperor-stinger.webm
+│   └── build-thumbnails.py           # Generator template thumbnail YouTube
+├── thumbnails/
+│   ├── thumbnail-generator.html      # Tool pembuat thumbnail di browser
+│   └── templates/                    # Template 1280×720 (gaming, coding, ngobrol)
 ├── LICENSE                           # MIT License
 └── README.md
 ```
 
 ---
 
-## Daftar Scene & Arsitektur
+## Tata Letak & Grid (`24px` Swiss Grid)
 
-### Scene Utama
+- **Top Header (`y = 28..88`)**: Logo `Emperor Penguin Ch.` di kiri (`x = 48`), `[Nested] Topic Banner` (`720×60`) di tengah atas card utama, dan **`[Nested] Milestone`** (`420×60`) di kanan atas tepat `24px` di atas `LIVE CHAT`.
+- **Main Stage (`x = 48..1428, y = 112..972`)**: Bersih tanpa `Milestone`. Pada `01`, `02 (Just Chatting)`, `05`, `06`: **`QR Code`** di kiri bawah (`24px` kiri, `24px` bawah) dan **`Leaderboard`** di kanan bawah (`24px` kanan, `24px` bawah, rata bawah `0px` dengan `QR Code`).
+- **Sidebar Kanan (`x = 1452..1872`)**: **`LIVE CHAT`** (`top: 112px; height: 676px`, rata atas `0px` dengan card utama) + **`[Nested] Now Playing` / `[Nested] Song Share`** (`420×164`, rata bawah `0px` dengan card utama). Keduanya identik `0px` delta — cukup toggle mata salah satu.
+- **Footer (`bottom: 34px`, tanpa card)**: Kiri = indikator status (`● YOUTUBE LIVE`, `● NGOBROL SANTAI`, `● SHARE SCREEN`, `❚❚ SHORT BREAK`, `■ STREAM ENDED`), Tengah = `EMPEROR PENGUIN CH. • GAMING • CODING • NGOBROL`, Kanan = jam real-time milidetik **`dd/mm/yyyy - hh:mm:ss.sss`**.
 
-| Scene | Transisi (Fade) | Mic | Deskripsi |
-| --- | --- | --- | --- |
-| `01 - Starting Soon` | `600ms` | OFF | Countdown `05:00` (auto-reset saat aktif), Live Chat, Now Playing |
-| `02 - Ngobrol (Just Chatting)` | `600ms` | ON | Waveform suara *real-time* 17-bar di tengah, Live Chat, Now Playing |
-| `02 - Ngobrol (Share Screen)` | `550ms` | ON | Viewport layar `16:9` + *voice bar* ringkas 13-bar, Live Chat, Now Playing |
-| `03 - Gaming` | `500ms` | ON | Game Capture + `[Nested] Stream HUD` (logo kiri atas & waveform kiri bawah sejajar) |
-| `04 - Coding` | `500ms` | ON | Display Capture + `[Nested] Stream HUD` |
-| `05 - Be Right Back` | `600ms` | OFF | Waveform abu-abu statis (`\|\| PAUSED`), Live Chat, Now Playing |
-| `06 - Ending` | `650ms` | OFF | Penutup (`LIKE`, `SUBSCRIBE`, `SEE YOU NEXT STREAM`), Live Chat, Now Playing |
+---
 
-### Nested Scene Bersama
+## Arsitektur Scene & Audio
 
-- `[Nested] Stream HUD` — Overlay brand pill kiri atas & waveform mikrofon kiri bawah untuk `03 - Gaming` dan `04 - Coding`.
-- `[Nested] Now Playing` — Satu instance `now-playing.html` (`460×204`, posisi kartu flush di bawah `LIVE CHAT`) yang dipakai bersama di scene `01`, `02 (Just Chatting)`, `02 (Share Screen)`, `05`, dan `06` agar *scrubber* lagu tetap berjalan mulus tanpa putus saat pindah scene.
-- `[Nested] Webcam` — Slot webcam siap pakai (`420×250`, tersembunyi secara default sampai kamera dipasang).
-- `[Nested] Alerts & Chat` — Placeholder `Browser - YouTube Chat (Paste URL)` (`396×600`) dan `Browser - Stream Alerts (Paste URL)` (`800×300`).
+| Scene | Audio Aktif |
+| --- | --- |
+| `01 - Starting Soon` | Hanya `Now Playing` (`Apple Music`, `Brave Browser`) dan `Song Share` |
+| `02 - Ngobrol (Just Chatting & Share Screen)` | `Mic`, `Discord`, `Brave Browser`, `Now Playing` / `Song Share`, `Alert & Mediashare` |
+| `03 - Gaming` | `Mic`, `Discord`, `Brave Browser`, `Apple Music`, **`Valorant`** *(+ toggle `PUBG`, `R6`, `CS2`)*, `Alert & Mediashare` |
+| `04 - Coding` | `Mic`, `Discord`, `Brave Browser`, `Apple Music`, `Alert & Mediashare` |
+| `05 - Be Right Back` | Hanya `Now Playing` (`Apple Music`, `Brave Browser`) dan `Song Share` |
+| `06 - Ending` | Hanya `Now Playing` (`Apple Music`, `Brave Browser`) dan `Song Share` |
 
-### Rantai Filter Audio
-
-- **`Audio - Mic (soundtech)`**: `01 - Noise Suppression (RNNoise)` → `02 - Noise Gate` → `03 - Compressor` → `04 - Limiter (-1.5 dB)`
-- **`Audio - Desktop`** (`-6.0 dB`): `01 - Sidechain Ducking (Mic)` → `02 - Limiter (-3.0 dB)`
+- **Track 1 (Live Stream):** Semua audio aktif sesuai scene.
+- **Track 2 (VOD / Recording):** `Mic`, `Discord`, `Valorant`/`PUBG`/`R6`/`CS2`, dan `Alert & Mediashare` (musik `Apple Music`, `Brave Browser`, dan `Song Share` **hanya di Track 1** agar VOD aman dari klaim hak cipta).
+- **Sidechain Ducking:** `Apple Music`, `Brave Browser`, dan semua game otomatis mengecil saat `Mic` aktif.
 
 ---
 
 ## Cara Restore di OBS Studio
 
-### 1. Import Profile
-1. Buka OBS Studio → menu **Profile** → **Import**.
-2. Pilih folder `profile/Emperor`.
-3. Pilih profil **Emperor** di menu **Profile**.
-4. Buka **Settings → Stream**, lalu **login akun YouTube** atau masukkan ulang **Stream Key** (backup ini tidak menyimpan Stream Key).
-5. Sesuaikan **Recording Path** di **Settings → Output → Recording** bila perlu (saat ini `D:/Hashfi/Record`).
-
-### 2. Import Scene Collection
-1. Menu **Scene Collection** → **Import**.
-2. Pilih file `scenes/Emperor.json`, lalu aktifkan scene collection **Emperor**.
-
-### 3. Sesuaikan Path Lokal Overlay
-File `scenes/Emperor.json` merujuk ke lokasi lokal:
-
-```text
-D:/Hashfi/Projects/OBS/overlays/
-```
-
-- **Paling mudah:** letakkan folder `overlays/` pada path yang sama persis.
-- **Jika dipindah ke lokasi lain:** buka tiap Browser Source `Overlay - ...` di OBS → **Properties** → arahkan ulang **Local file** ke folder `overlays/` di komputer Anda.
-
-### 4. Lengkapi Placeholder & Perangkat Lokal
-- Di **`[Nested] Alerts & Chat`**, isi URL **YouTube Live Chat** pada `Browser - YouTube Chat (Paste URL)` dan URL alert pada `Browser - Stream Alerts (Paste URL)`, lalu aktifkan ikon mata (*visibility*).
-- Jika restore di PC berbeda, buka Properties untuk menyesuaikan:
-  - `Audio - Mic (soundtech)` (pilih mikrofon Anda)
-  - `Display Capture - Main Monitor` (pilih monitor Anda)
-
----
-
-## Setup Gelombang Suara Real-Time (OBS WebSocket)
-
-Waveform mikrofon pada scene `02 (Just Chatting)`, `02 (Share Screen)`, `03 - Gaming`, dan `04 - Coding` membaca level audio secara langsung dari `obs-websocket` (`InputVolumeMeters`).
-
-1. Buka OBS → **Tools → WebSocket Server Settings**.
-2. Centang **Enable WebSocket server**.
-3. Gunakan port **`4455`** tanpa authentication (atau jika mengaktifkan password, tambahkan parameter `?pass=PASSWORD_ANDA` pada URL/konfigurasi browser source terkait).
-
----
-
-## Setup Now Playing Bridge (Apple Music & YouTube / YouTube Music)
-
-Widget **Now Playing** menggunakan Windows 11 **SMTC** (*System Media Transport Controls*), sehingga mendukung **Apple Music**, **YouTube**, **YouTube Music** (Brave/Chrome/Edge/Firefox), dan Spotify tanpa ekstensi browser.
-
-### Prasyarat
-- **Windows 11**
-- **Python 3.10+**
-
-### Instalasi Dependensi
-
-```powershell
-cd now-playing
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-### Menjalankan & Menghentikan
-
-- **Mode diam-diam (tanpa jendela cmd):** jalankan `now-playing/start-now-playing.vbs`
-- **Mode konsol (debug):** jalankan `now-playing/start-now-playing.bat`
-- **Menghentikan bridge:** jalankan `now-playing/stop-now-playing.bat`
-- **Auto-start saat login Windows (opsional):** jalankan `now-playing/install-autostart.bat` satu kali
-
-Bridge berjalan lokal di `127.0.0.1:4456` (WebSocket `/ws` dipakai oleh `now-playing.html` agar bebas blokir *Private Network Access* di OBS 33 / CEF 150, dilengkapi endpoint HTTP `/health`, `/now-playing`, `/events`, `/artwork/<id>`, dan `/shutdown`). Jika bridge sedang mati, kartu di OBS tetap tampil rapi dalam mode *idle* (`Tidak ada media`) dan otomatis menyambung kembali saat bridge dijalankan.
-
----
-
-## Catatan Keamanan & Lisensi
-
-- Repositori ini **tidak** menyimpan *stream key*, token OAuth, cookie browser, file `.bak`, atau environment virtual Python (`.venv/`).
-- Lihat file [LICENSE](LICENSE) untuk ketentuan lisensi (**MIT License**).
+1. **Import Profile:** OBS → **Profile → Import** → pilih folder `profile/Emperor`. Login YouTube / isi Stream Key di **Settings → Stream**.
+2. **Import Scene Collection:** OBS → **Scene Collection → Import** → pilih `scenes/Emperor.json`.
+3. **Isi `overlay_key` Tako Anda:** ganti placeholder `YOUR_TAKO_OVERLAY_KEY` pada Browser Source `Alert & Mediashare`, `Song Share`, `QR Code`, `Milestone`, `Leaderboard`, serta di `stream-deck/server.mjs` (lalu isi URL YouTube Live Chat asli di `[Nested] Live Chat`).
+4. **Tema Kustom HTML Tako (opsional):** copy-paste file di `overlays/tako-custom/` (`alert-mediashare.html`, `songshare.html`, `milestone.html`, `leaderboard.html`) ke dashboard Tako masing-masing.
+5. **Local Path:** letakkan `overlays/` di `D:/Hashfi/Projects/OBS/overlays/` (atau arahkan ulang tiap Browser Source jika berbeda).
+6. **OBS WebSocket:** aktifkan di **Tools → WebSocket Server Settings** port **`4455`**.
+7. **Jalankan Layanan Pendukung:** gunakan `scripts/siap-live.bat` (menjalankan `now-playing` bridge & `stream-deck` remote HP).

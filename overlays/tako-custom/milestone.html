@@ -1,0 +1,227 @@
+<html>
+<head>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      overflow: hidden;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      height: 60px;
+      box-sizing: border-box;
+      border-radius: 18px;
+      background: rgba(15, 20, 30, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      padding: 8px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-wrap {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      letter-spacing: 0.005em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-sub {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      display: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .amount-wrap {
+      flex-shrink: 0;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .amount-cur {
+      font-size: 13px;
+      font-weight: 700;
+      color: #e8c670;
+      letter-spacing: 0.015em;
+    }
+
+    .amount-target {
+      font-size: 10px;
+      color: #94a3b8;
+      display: none;
+    }
+
+    .bar-wrap {
+      margin-top: 5px;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+      display: none;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f1f5f9 0%, #e2b857 100%);
+      transition: width 360ms ease;
+    }
+
+    .meta-row {
+      margin-top: 3px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta-pct {
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top-row">
+      <div class="title-wrap">
+        <div class="title" id="title">{{title}}</div>
+        <div class="step-sub" id="stepSub"></div>
+      </div>
+      <div class="amount-wrap">
+        <span class="amount-cur" id="amountCur">{{formattedCurrentAmount}}</span>
+        <span class="amount-target" id="amountTarget"></span>
+      </div>
+    </div>
+    <div class="bar-wrap" id="barWrap">
+      <div class="bar-fill" id="barFill"></div>
+    </div>
+    <div class="meta-row" id="metaRow">
+      <span id="metaRemaining"></span>
+      <span class="meta-pct" id="metaPct"></span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var titleEl = document.getElementById("title");
+      var stepSubEl = document.getElementById("stepSub");
+      var amountCurEl = document.getElementById("amountCur");
+      var amountTargetEl = document.getElementById("amountTarget");
+      var barWrapEl = document.getElementById("barWrap");
+      var barFillEl = document.getElementById("barFill");
+      var metaRowEl = document.getElementById("metaRow");
+      var metaRemainingEl = document.getElementById("metaRemaining");
+      var metaPctEl = document.getElementById("metaPct");
+
+      function render(v) {
+        if (!v) return;
+        var heading = v.headingTitle || v.title || "Milestone";
+        titleEl.textContent = heading;
+
+        if (v.showStepTitle && v.stepTitle) {
+          stepSubEl.textContent = v.stepTitle;
+          stepSubEl.style.display = "block";
+        } else {
+          stepSubEl.style.display = "none";
+        }
+
+        var stepTarget = Number(v.stepTarget) || 0;
+        var pctRaw = Number(v.percentage);
+        if (!isFinite(pctRaw)) pctRaw = 0;
+        var pctClamped = Math.max(0, Math.min(100, pctRaw));
+
+        if (stepTarget > 0) {
+          amountCurEl.textContent = v.formattedStepProgress || v.formattedCurrentAmount || "IDR 0";
+          amountTargetEl.textContent = "/ " + (v.formattedStepTarget || v.formattedTargetAmount || "");
+          amountTargetEl.style.display = "inline";
+          barWrapEl.style.display = "block";
+          barFillEl.style.width = pctClamped + "%";
+          metaPctEl.textContent = Math.round(pctRaw) + "%";
+          if (v.showRemaining && v.formattedStepRemaining) {
+            metaRemainingEl.textContent = "Sisa " + v.formattedStepRemaining;
+          } else {
+            metaRemainingEl.textContent = (Number(v.stepCount) > 1 ? "Step " + v.stepIndex + "/" + v.stepCount : "Target");
+          }
+          metaRowEl.style.display = "flex";
+        } else {
+          amountCurEl.textContent = v.formattedCurrentAmount || "IDR 0";
+          amountTargetEl.style.display = "none";
+          barWrapEl.style.display = "none";
+          metaRowEl.style.display = "none";
+        }
+      }
+
+      if (window.takoOverlay && typeof window.takoOverlay.onUpdate === "function") {
+        window.takoOverlay.onUpdate(render);
+      } else {
+        render({
+          title: "{{title}}",
+          headingTitle: "{{headingTitle}}",
+          stepTitle: "{{stepTitle}}",
+          showStepTitle: {{showStepTitle}},
+          showRemaining: {{showRemaining}},
+          stepIndex: {{stepIndex}},
+          stepCount: {{stepCount}},
+          stepTarget: {{stepTarget}},
+          percentage: {{percentage}},
+          formattedCurrentAmount: "{{formattedCurrentAmount}}",
+          formattedStepProgress: "{{formattedStepProgress}}",
+          formattedStepTarget: "{{formattedStepTarget}}",
+          formattedTargetAmount: "{{formattedTargetAmount}}",
+          formattedStepRemaining: "{{formattedStepRemaining}}"
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

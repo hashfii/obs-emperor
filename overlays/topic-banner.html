@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Emperor Penguin Ch. - Topic Banner</title>
+  <style>
+    :root {
+      --bg-pill: rgba(15, 20, 30, 0.92);
+      --gold: #e2b857;
+      --gold-soft: rgba(226, 184, 87, 0.14);
+      --gold-border: rgba(226, 184, 87, 0.34);
+      --text: #f8fafc;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 720px;
+      height: 60px;
+      overflow: hidden;
+      background: transparent;
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .topic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 700px;
+      height: 40px;
+      padding: 0 18px 0 8px;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      opacity: 0;
+      transform: translateY(-6px) scale(0.985);
+      transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .topic-pill.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .topic-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .tag-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .topic-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="topic-pill" id="topicPill">
+    <span class="topic-tag">
+      <span class="tag-dot"></span>
+      <span id="topicTag">TOPIC</span>
+    </span>
+    <span class="topic-text" id="topicText"></span>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const WS_URL = params.get("ws") || "ws://127.0.0.1:4457/ws";
+    const pillEl = document.getElementById("topicPill");
+    const tagEl = document.getElementById("topicTag");
+    const textEl = document.getElementById("topicText");
+
+    let socket = null;
+    let reconnectTimer = null;
+
+    function applyTopic(topic) {
+      if (!topic || typeof topic !== "object") {
+        pillEl.classList.remove("is-visible");
+        return;
+      }
+      const tag = String(topic.tag || "TOPIC").trim() || "TOPIC";
+      const text = String(topic.text || "").trim();
+      const visible = Boolean(topic.visible && text.length > 0);
+      tagEl.textContent = tag.toUpperCase();
+      textEl.textContent = text;
+      if (visible) {
+        pillEl.classList.add("is-visible");
+      } else {
+        pillEl.classList.remove("is-visible");
+      }
+    }
+
+    function scheduleReconnect() {
+      if (reconnectTimer) return;
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        connect();
+      }, 2500);
+    }
+
+    function connect() {
+      if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
+        return;
+      }
+      let ws;
+      try {
+        ws = new WebSocket(WS_URL);
+      } catch {
+        scheduleReconnect();
+        return;
+      }
+      socket = ws;
+
+      ws.onmessage = (event) => {
+        if (!event || typeof event.data !== "string") return;
+        try {
+          const msg = JSON.parse(event.data);
+          if (msg && Object.prototype.hasOwnProperty.call(msg, "topic")) {
+            applyTopic(msg.topic);
+          }
+        } catch {}
+      };
+
+      ws.onerror = () => {};
+      ws.onclose = () => {
+        if (socket === ws) socket = null;
+        scheduleReconnect();
+      };
+    }
+
+    window.addEventListener("obsSourceActiveChanged", (event) => {
+      if (event && event.detail && event.detail.active) {
+        if (socket && socket.readyState === WebSocket.OPEN) {
+          try { socket.send("sync"); } catch {}
+        } else {
+          connect();
+        }
+      }
+    });
+
+    connect();
+  </script>
+</body>
+</html>

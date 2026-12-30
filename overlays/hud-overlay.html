@@ -60,7 +60,7 @@
 
     /* Top-left brand pill */
     .hud-pill {
-      top: 20px;
+      top: 24px;
       gap: 10px;
       padding: 0 16px 0 11px;
     }
@@ -84,7 +84,7 @@
 
     /* Bottom-left compact live voice waveform pill (exact same left: 24px & height: 40px) */
     .hud-voice-pill {
-      bottom: 20px;
+      bottom: 24px;
       gap: 11px;
       padding: 0 16px 0 13px;
     }
@@ -210,7 +210,7 @@
     const params = new URLSearchParams(window.location.search);
     const wsUrl = params.get("ws") || "ws://localhost:4455";
     const wsPassword = params.get("pass") || "";
-    const targetMicName = params.get("mic") || "Audio - Mic (soundtech)";
+    const targetMicName = params.get("mic") || "Mic";
 
     let targetEnergy = 0;
     let targetPeak = 0;

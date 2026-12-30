@@ -1,0 +1,320 @@
+/* Emperor Penguin Ch. — Custom CSS for YouTube Live Chat (OBS + TouruWorks Dummy compatible) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --emp-obsidian: rgba(15, 20, 30, 0.74);
+  --emp-obsidian-strong: rgba(12, 16, 24, 0.88);
+  --emp-gold: #e2b857;
+  --emp-gold-soft: rgba(226, 184, 87, 0.14);
+  --emp-silver: #cbd5e1;
+  --emp-text: #f1f5f9;
+  --emp-muted: #94a3b8;
+  --emp-mod: #7dd3fc;
+  --emp-member: #6ee7b7;
+  --emp-border: rgba(255, 255, 255, 0.08);
+}
+
+/* Transparent canvas & clean scrollbars */
+html,
+body,
+yt-live-chat-app,
+yt-live-chat-renderer,
+yt-live-chat-item-list-renderer,
+#contents,
+#items,
+#item-list,
+#item-scroller,
+yt-live-chat-renderer #contents,
+yt-live-chat-renderer #items {
+  background: transparent !important;
+  background-color: transparent !important;
+  overflow-x: hidden !important;
+}
+
+body {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif !important;
+  font-size: 14px !important;
+  color: var(--emp-text) !important;
+  overflow: hidden !important;
+}
+
+::-webkit-scrollbar,
+yt-live-chat-item-list-renderer #item-scroller::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Hide YouTube Live Chat chrome & TouruWorks dummy sandbox controls */
+yt-live-chat-header-renderer,
+yt-live-chat-message-input-renderer,
+yt-live-chat-ticker-renderer,
+yt-live-chat-banner-manager,
+yt-live-chat-mode-change-message-renderer,
+yt-live-chat-viewer-engagement-message-renderer,
+yt-live-chat-restricted-participation-renderer,
+yt-live-chat-action-panel-renderer,
+#reaction-control-panel-overlay,
+#reaction-control-panel,
+#action-panel,
+#input-panel,
+#panel-pages,
+#show-more,
+#menu,
+#menu-button,
+#timestamp,
+#chat-badges,
+#prepend-chat-badges,
+control-action,
+.popup,
+.modal {
+  display: none !important;
+}
+
+#items.yt-live-chat-item-list-renderer {
+  padding: 4px 2px 10px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+}
+
+@keyframes empChatIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Standard chat message card */
+yt-live-chat-text-message-renderer {
+  position: relative !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 9px 12px !important;
+  border-radius: 14px !important;
+  background: var(--emp-obsidian) !important;
+  border: 1px solid var(--emp-border) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24) !important;
+  font-size: 14px !important;
+  line-height: 1.42 !important;
+  color: var(--emp-text) !important;
+  animation: empChatIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+yt-live-chat-text-message-renderer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2.5px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+/* Owner */
+yt-live-chat-text-message-renderer[author-type="owner"] {
+  background: linear-gradient(135deg, rgba(226, 184, 87, 0.16) 0%, rgba(15, 20, 30, 0.86) 65%) !important;
+  border-color: rgba(226, 184, 87, 0.32) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="owner"]::before {
+  background: var(--emp-gold) !important;
+}
+
+/* Moderator */
+yt-live-chat-text-message-renderer[author-type="moderator"] {
+  background: linear-gradient(135deg, rgba(125, 211, 252, 0.12) 0%, rgba(15, 20, 30, 0.82) 70%) !important;
+  border-color: rgba(125, 211, 252, 0.24) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="moderator"]::before {
+  background: var(--emp-mod) !important;
+}
+
+/* Member */
+yt-live-chat-text-message-renderer[author-type="member"] {
+  background: linear-gradient(135deg, rgba(110, 231, 183, 0.11) 0%, rgba(15, 20, 30, 0.82) 70%) !important;
+  border-color: rgba(110, 231, 183, 0.22) !important;
+}
+
+yt-live-chat-text-message-renderer[author-type="member"]::before {
+  background: var(--emp-member) !important;
+}
+
+/* Circular 26px avatar */
+yt-live-chat-text-message-renderer #author-photo,
+yt-live-chat-paid-message-renderer #author-photo,
+yt-live-chat-membership-item-renderer #author-photo,
+yt-live-chat-paid-sticker-renderer #author-photo,
+yt-live-chat-sponsorships-gift-purchase-announcement-renderer #author-photo {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  margin: 1px 0 0 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+yt-live-chat-text-message-renderer #author-photo img,
+yt-live-chat-paid-message-renderer #author-photo img,
+yt-live-chat-membership-item-renderer #author-photo img,
+yt-live-chat-paid-sticker-renderer #author-photo img {
+  width: 26px !important;
+  height: 26px !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+}
+
+/* Content layout */
+yt-live-chat-text-message-renderer #content {
+  display: block !important;
+  min-width: 0 !important;
+  flex: 1 !important;
+  word-wrap: break-word !important;
+  overflow-wrap: anywhere !important;
+}
+
+yt-live-chat-author-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-right: 6px !important;
+  vertical-align: baseline !important;
+}
+
+yt-live-chat-author-chip #author-name {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em !important;
+  color: var(--emp-silver) !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+yt-live-chat-author-chip #author-name.owner,
+yt-live-chat-text-message-renderer[author-type="owner"] #author-name {
+  color: var(--emp-gold) !important;
+  font-weight: 700 !important;
+}
+
+yt-live-chat-author-chip #author-name.moderator,
+yt-live-chat-text-message-renderer[author-type="moderator"] #author-name {
+  color: var(--emp-mod) !important;
+}
+
+yt-live-chat-author-chip #author-name.member,
+yt-live-chat-text-message-renderer[author-type="member"] #author-name {
+  color: var(--emp-member) !important;
+}
+
+yt-live-chat-author-badge-renderer {
+  margin-left: 4px !important;
+  color: var(--emp-gold) !important;
+}
+
+yt-live-chat-text-message-renderer #message {
+  font-size: 14px !important;
+  line-height: 1.42 !important;
+  color: var(--emp-text) !important;
+  font-weight: 400 !important;
+}
+
+yt-live-chat-text-message-renderer #message img.emoji {
+  width: 19px !important;
+  height: 19px !important;
+  vertical-align: middle !important;
+  margin: 0 1px !important;
+}
+
+/* Super Chat / Paid Message */
+yt-live-chat-paid-message-renderer,
+yt-live-chat-paid-sticker-renderer,
+yt-live-chat-membership-item-renderer,
+yt-live-chat-sponsorships-gift-purchase-announcement-renderer {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  background: transparent !important;
+  animation: empChatIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+yt-live-chat-paid-message-renderer #card,
+yt-live-chat-paid-sticker-renderer #card,
+yt-live-chat-membership-item-renderer #card,
+yt-live-chat-sponsorships-gift-purchase-announcement-renderer #card {
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  background: var(--emp-obsidian-strong) !important;
+  border: 1px solid rgba(226, 184, 87, 0.35) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36) !important;
+}
+
+yt-live-chat-paid-message-renderer #header,
+yt-live-chat-paid-sticker-renderer #header,
+yt-live-chat-membership-item-renderer #header,
+yt-live-chat-sponsorships-gift-purchase-announcement-renderer #header {
+  background: linear-gradient(90deg, rgba(226, 184, 87, 0.22) 0%, rgba(15, 20, 30, 0.9) 100%) !important;
+  border-bottom: 1px solid rgba(226, 184, 87, 0.18) !important;
+  padding: 9px 12px !important;
+  color: var(--emp-text) !important;
+}
+
+yt-live-chat-paid-message-renderer #header-content-primary-column #author-name,
+yt-live-chat-paid-sticker-renderer #author-name,
+yt-live-chat-membership-item-renderer #author-name {
+  color: var(--emp-gold) !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+}
+
+yt-live-chat-paid-message-renderer #purchase-amount,
+yt-live-chat-paid-message-renderer #purchase-amount-column,
+yt-live-chat-paid-sticker-renderer #purchase-amount-chip {
+  color: #f8fafc !important;
+  font-family: 'Cascadia Code', 'Consolas', monospace !important;
+  font-weight: 700 !important;
+  font-size: 12.5px !important;
+}
+
+yt-live-chat-paid-message-renderer #content,
+yt-live-chat-membership-item-renderer #content {
+  background: rgba(12, 16, 24, 0.88) !important;
+  padding: 9px 12px !important;
+  color: var(--emp-text) !important;
+  font-size: 13.5px !important;
+}
+
+yt-live-chat-paid-message-renderer #message,
+yt-live-chat-membership-item-renderer #message {
+  color: var(--emp-text) !important;
+}
+
+/* Membership subtle emerald accent override */
+yt-live-chat-membership-item-renderer #card {
+  border-color: rgba(110, 231, 183, 0.34) !important;
+}
+
+yt-live-chat-membership-item-renderer #header {
+  background: linear-gradient(90deg, rgba(110, 231, 183, 0.18) 0%, rgba(15, 20, 30, 0.9) 100%) !important;
+  border-bottom-color: rgba(110, 231, 183, 0.18) !important;
+}
+
+yt-live-chat-membership-item-renderer #author-name {
+  color: var(--emp-member) !important;
+}
+
+yt-live-chat-membership-item-renderer #header-primary-text,
+yt-live-chat-membership-item-renderer #header-subtext {
+  color: var(--emp-silver) !important;
+}

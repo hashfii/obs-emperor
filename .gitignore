@@ -2,6 +2,8 @@
 __pycache__/
 *.py[cod]
 now-playing/bridge.pid
+stream-deck/bridge.pid
+stream-deck/local-state.json
 *.bak
 .DS_Store
 Thumbs.db

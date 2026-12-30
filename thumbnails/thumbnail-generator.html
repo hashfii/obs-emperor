@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Emperor Penguin Ch. - Thumbnail Generator (1280×720)</title>
+  <style>
+    :root { --bg: #0a0d13; --card: #101520; --gold: #e2b857; --text: #f8fafc; --muted: #94a3b8; --border: rgba(255,255,255,0.1); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    h1 { font-size: 18px; letter-spacing: 0.08em; text-transform: uppercase; font-family: 'Cascadia Code', Consolas, monospace; color: var(--gold); }
+    .layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; width: 100%; max-width: 1280px; align-items: start; }
+    .controls { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; font-family: 'Cascadia Code', Consolas, monospace; display: block; margin-bottom: 5px; }
+    input, select, button { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #090c12; color: var(--text); font-size: 14px; }
+    button { background: rgba(226, 184, 87, 0.16); border-color: rgba(226, 184, 87, 0.5); color: var(--gold); font-weight: 700; cursor: pointer; }
+    button:hover { background: rgba(226, 184, 87, 0.26); }
+    button.secondary { background: rgba(255,255,255,0.06); border-color: var(--border); color: var(--text); }
+    .preview-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
+    canvas { width: 100%; height: auto; border-radius: 10px; display: block; }
+  </style>
+</head>
+<body>
+  <h1>Emperor Penguin Ch. — YouTube Thumbnail Generator</h1>
+  <div class="layout">
+    <div class="controls">
+      <div>
+        <label>Kategori</label>
+        <select id="cat">
+          <option value="GAMING">GAMING</option>
+          <option value="CODING">CODING</option>
+          <option value="NGOBROL">NGOBROL</option>
+        </select>
+      </div>
+      <div>
+        <label>Badge / Kicker</label>
+        <input id="badge" value="LIVE CODING" />
+      </div>
+      <div>
+        <label>Judul Baris 1</label>
+        <input id="line1" value="BUILD &" />
+      </div>
+      <div>
+        <label>Judul Baris 2 (Gold)</label>
+        <input id="line2" value="AUTOMATE" />
+      </div>
+      <div>
+        <label>Subjudul</label>
+        <input id="sub" value="Ngoprek project bareng Emperor Penguin Ch." />
+      </div>
+      <div>
+        <label>Gambar Background (Opsional)</label>
+        <input id="bgFile" type="file" accept="image/*" />
+      </div>
+      <button id="downloadBtn">Download PNG 1280×720</button>
+      <button class="secondary" id="clearBgBtn">Hapus Background</button>
+    </div>
+    <div class="preview-wrap">
+      <canvas id="cv" width="1280" height="720"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const cv = document.getElementById("cv");
+    const ctx = cv.getContext("2d");
+    const catEl = document.getElementById("cat");
+    const badgeEl = document.getElementById("badge");
+    const line1El = document.getElementById("line1");
+    const line2El = document.getElementById("line2");
+    const subEl = document.getElementById("sub");
+    const bgFileEl = document.getElementById("bgFile");
+
+    const logo = new Image();
+    logo.src = "../overlays/assets/emperor-logo.png";
+    logo.onload = draw;
+
+    let bgImg = null;
+    const ACCENTS = { GAMING: "#e2b857", CODING: "#7dd3fc", NGOBROL: "#e2b857" };
+
+    catEl.addEventListener("change", () => {
+      if (catEl.value === "GAMING") { badgeEl.value = "GAMING LIVE"; line1El.value = "PUSH RANK"; line2El.value = "MALAM INI"; subEl.value = "Mabar santai bareng chat!"; }
+      if (catEl.value === "CODING") { badgeEl.value = "LIVE CODING"; line1El.value = "BUILD &"; line2El.value = "AUTOMATE"; subEl.value = "Ngoprek project bareng Emperor Penguin Ch."; }
+      if (catEl.value === "NGOBROL") { badgeEl.value = "JUST CHATTING"; line1El.value = "NGOBROL"; line2El.value = "SANTAI"; subEl.value = "Q&A, cerita random, dan request lagu di Tako!"; }
+      draw();
+    });
+
+    [badgeEl, line1El, line2El, subEl].forEach((el) => el.addEventListener("input", draw));
+
+    bgFileEl.addEventListener("change", () => {
+      const f = bgFileEl.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => { bgImg = img; draw(); };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById("clearBgBtn").addEventListener("click", () => { bgImg = null; bgFileEl.value = ""; draw(); });
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function draw() {
+      const W = 1280, H = 720;
+      const accent = ACCENTS[catEl.value] || "#e2b857";
+      ctx.fillStyle = "#0a0d13";
+      ctx.fillRect(0, 0, W, H);
+
+      if (bgImg) {
+        const scale = Math.max(W / bgImg.width, H / bgImg.height);
+        const bw = bgImg.width * scale, bh = bgImg.height * scale;
+        ctx.drawImage(bgImg, (W - bw) / 2, (H - bh) / 2, bw, bh);
+        const vig = ctx.createLinearGradient(0, 0, W, 0);
+        vig.addColorStop(0, "rgba(10,13,19,0.92)");
+        vig.addColorStop(0.65, "rgba(10,13,19,0.72)");
+        vig.addColorStop(1, "rgba(10,13,19,0.45)");
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        const g1 = ctx.createRadialGradient(1080, 180, 40, 1080, 180, 520);
+        g1.addColorStop(0, accent + "33");
+        g1.addColorStop(1, "transparent");
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      ctx.strokeStyle = "rgba(255,255,255,0.04)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= W; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y <= H; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      roundRect(28, 28, W - 56, H - 56, 26);
+      ctx.strokeStyle = "rgba(255,255,255,0.1)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#e2b857";
+      roundRect(72, 28, 120, 4, 2);
+      ctx.fill();
+
+      if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 74, 72, 44, 44);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 20px 'Cascadia Code', Consolas, monospace";
+      ctx.fillText("EMPEROR PENGUIN CH.", 132, 101);
+
+      const badge = badgeEl.value.toUpperCase();
+      ctx.font = "bold 21px 'Cascadia Code', Consolas, monospace";
+      const tw = ctx.measureText(badge).width;
+      roundRect(74, 178, tw + 56, 46, 23);
+      ctx.fillStyle = accent + "22";
+      ctx.fill();
+      ctx.strokeStyle = accent + "88";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(96, 201, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillText(badge, 112, 208);
+
+      ctx.font = "bold 92px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText(line1El.value.toUpperCase(), 72, 340);
+      ctx.fillStyle = "#e2b857";
+      ctx.fillText(line2El.value.toUpperCase(), 72, 446);
+
+      ctx.font = "400 30px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(subEl.value, 76, 514);
+
+      roundRect(848, 128, 360, 464, 28);
+      ctx.fillStyle = "rgba(15,20,30,0.82)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#e2b857";
+      roundRect(896, 128, 96, 4, 2);
+      ctx.fill();
+      if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 903, 224, 250, 250);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "bold 18px 'Cascadia Code', Consolas, monospace";
+      ctx.fillText("YOUTUBE LIVE", 958, 534);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(72, 620); ctx.lineTo(1208, 620); ctx.stroke();
+      ctx.fillStyle = "#64748b";
+      ctx.font = "bold 18px 'Cascadia Code', Consolas, monospace";
+      ctx.fillText("GAMING   •   CODING   •   NGOBROL", 74, 658);
+      ctx.fillStyle = "#e2b857";
+      ctx.fillText("TAKO.ID/EMPEROR", 1002, 658);
+    }
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      try {
+        const a = document.createElement("a");
+        a.download = `thumbnail-${catEl.value.toLowerCase()}.png`;
+        a.href = cv.toDataURL("image/png");
+        a.click();
+      } catch {
+        alert("Browser memblokir export canvas dari file:// — jalankan lewat local server atau hapus background.");
+      }
+    });
+
+    draw();
+  </script>
+</body>
+</html>

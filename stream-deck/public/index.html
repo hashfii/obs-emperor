@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0a0d13" />
+  <title>Emperor Stream Deck</title>
+  <style>
+    :root {
+      --bg: #0a0d13;
+      --card: rgba(15, 20, 30, 0.92);
+      --card-2: rgba(20, 27, 40, 0.9);
+      --gold: #e2b857;
+      --gold-soft: rgba(226, 184, 87, 0.14);
+      --text: #f8fafc;
+      --silver: #cbd5e1;
+      --muted: #94a3b8;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --border: rgba(255, 255, 255, 0.09);
+      --ok: #34d399;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background:
+        radial-gradient(600px 380px at 15% 0%, rgba(226, 184, 87, 0.08), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding: 14px 14px 36px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 26px; height: 26px; object-fit: contain; }
+    .brand span {
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--danger); }
+    .status-chip.online { color: var(--ok); background: rgba(52, 211, 153, 0.12); }
+    .status-chip.online .status-dot { background: var(--ok); }
+
+    .panic-btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.42), rgba(15, 20, 30, 0.94));
+      color: #fecaca;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.08s ease;
+    }
+    .panic-btn:active { transform: scale(0.985); }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .scene-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .scene-btn {
+      padding: 13px 10px;
+      border-radius: 13px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--silver);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      line-height: 1.3;
+    }
+
+    .scene-btn.active {
+      background: var(--gold-soft);
+      border-color: rgba(226, 184, 87, 0.55);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(226, 184, 87, 0.2);
+    }
+
+    .scene-btn:active { transform: scale(0.97); }
+
+    .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .tag-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+    }
+    .tag-pill.active { background: var(--gold-soft); border-color: rgba(226, 184, 87, 0.5); color: var(--gold); }
+
+    .topic-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(8, 11, 17, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+    .topic-input:focus { border-color: rgba(226, 184, 87, 0.5); }
+
+    .btn-row { display: flex; gap: 8px; }
+    .btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.gold { background: var(--gold-soft); border-color: rgba(226, 184, 87, 0.5); color: var(--gold); }
+    .btn.on { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+    .btn.rec { background: var(--danger-soft); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .audio-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 10px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .audio-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .audio-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .audio-db {
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 6px;
+    }
+    .mute-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(52, 211, 153, 0.12);
+      color: #6ee7b7;
+      font-family: 'Cascadia Code', Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 68px;
+    }
+    .mute-btn.muted { background: var(--danger-soft); border-color: rgba(248, 113, 113, 0.45); color: #fca5a5; }
+    .audio-slider {
+      grid-column: 1 / -1;
+      width: 100%;
+      accent-color: var(--gold);
+      height: 22px;
+    }
+
+    .np-mini {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .np-info { min-width: 0; flex: 1; }
+    .np-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .np-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .tako-link {
+      display: block;
+      text-align: center;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(226, 184, 87, 0.12);
+      border: 1px solid rgba(226, 184, 87, 0.38);
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #141b28;
+      border: 1px solid rgba(226, 184, 87, 0.4);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/emperor-logo.png" alt="Emperor" />
+      <span>Stream Deck</span>
+    </div>
+    <div class="status-chip" id="obsChip">
+      <span class="status-dot"></span>
+      <span id="obsStatus">Offline</span>
+    </div>
+  </header>
+
+  <button class="panic-btn" id="panicBtn">
+    <span>&#9888;</span>
+    <span>PANIC BRB (Mute Mic)</span>
+  </button>
+
+  <section class="section">
+    <div class="section-title">
+      <span>Scenes</span>
+      <span id="activeSceneTag" style="color:var(--muted)">—</span>
+    </div>
+    <div class="scene-grid" id="sceneGrid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <span>Live Topic Banner</span>
+      <span id="topicStatusTag" style="color:var(--muted)">Hidden</span>
+    </div>
+    <div class="tag-row" id="tagRow">
+      <button class="tag-pill active" data-tag="NGOBROL">NGOBROL</button>
+      <button class="tag-pill" data-tag="CODING">CODING</button>
+      <button class="tag-pill" data-tag="PLAYING">PLAYING</button>
+      <button class="tag-pill" data-tag="TOPIC">TOPIC</button>
+    </div>
+    <input class="topic-input" id="topicInput" type="text" maxlength="100" placeholder="Tulis topik atau aktivitas sekarang..." />
+    <div class="btn-row">
+      <button class="btn gold" id="applyTopicBtn">Tampilkan</button>
+      <button class="btn" id="hideTopicBtn">Sembunyikan</button>
+    </div>
+    <div class="presets" id="presetsWrap"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <span>Audio Mixer</span>
+      <span style="color:var(--muted)">Real-time</span>
+    </div>
+    <div id="audioList"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <span>Clips &amp; Recording</span>
+      <span id="replayHint" style="color:var(--muted)">90s Buffer</span>
+    </div>
+    <div class="btn-row">
+      <button class="btn gold" id="saveClipBtn">Save Clip (90s)</button>
+      <button class="btn" id="replayBtn">Replay: OFF</button>
+      <button class="btn" id="recordBtn">Record</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <span>Now Playing</span>
+      <span id="npSource" style="color:var(--muted)">Idle</span>
+    </div>
+    <div class="np-mini">
+      <div class="np-info">
+        <div class="np-title" id="npTitle">Tidak ada media</div>
+        <div class="np-sub" id="npSub">Apple Music &bull; YouTube Music</div>
+      </div>
+    </div>
+  </section>
+
+  <a class="tako-link" id="takoLink" href="https://tako.id/Emperor" target="_blank" rel="noopener">
+    Buka Kontrol Overlay Tako &rarr;
+  </a>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const obsChip = document.getElementById("obsChip");
+    const obsStatus = document.getElementById("obsStatus");
+    const sceneGrid = document.getElementById("sceneGrid");
+    const activeSceneTag = document.getElementById("activeSceneTag");
+    const audioList = document.getElementById("audioList");
+    const topicInput = document.getElementById("topicInput");
+    const topicStatusTag = document.getElementById("topicStatusTag");
+    const presetsWrap = document.getElementById("presetsWrap");
+    const replayBtn = document.getElementById("replayBtn");
+    const replayHint = document.getElementById("replayHint");
+    const recordBtn = document.getElementById("recordBtn");
+    const npTitle = document.getElementById("npTitle");
+    const npSub = document.getElementById("npSub");
+    const npSource = document.getElementById("npSource");
+    const takoLink = document.getElementById("takoLink");
+    const toastEl = document.getElementById("toast");
+
+    let selectedTag = "NGOBROL";
+    let sliderDragging = new Set();
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    async function sendAction(payload, okMsg) {
+      try {
+        const res = await fetch("/api/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || "Gagal");
+          return;
+        }
+        if (okMsg) showToast(okMsg);
+      } catch {
+        showToast("Koneksi gagal");
+      }
+    }
+
+    document.getElementById("panicBtn").addEventListener("click", () => {
+      sendAction({ type: "panic-brb" }, "BRB + Mic Muted!");
+    });
+
+    document.getElementById("tagRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tag-pill");
+      if (!btn) return;
+      selectedTag = btn.dataset.tag;
+      document.querySelectorAll(".tag-pill").forEach((el) => el.classList.toggle("active", el === btn));
+    });
+
+    document.getElementById("applyTopicBtn").addEventListener("click", () => {
+      const text = topicInput.value.trim();
+      if (!text) return showToast("Isi teks topik dulu");
+      sendAction({ type: "topic", tag: selectedTag, text, visible: true }, "Banner ditampilkan");
+    });
+
+    document.getElementById("hideTopicBtn").addEventListener("click", () => {
+      sendAction({ type: "topic", tag: selectedTag, text: topicInput.value.trim(), visible: false }, "Banner disembunyikan");
+    });
+
+    document.getElementById("saveClipBtn").addEventListener("click", () => {
+      sendAction({ type: "save-clip" }, "Clip 90s disimpan!");
+    });
+    replayBtn.addEventListener("click", () => sendAction({ type: "toggle-replay" }, "Toggle Replay Buffer"));
+    recordBtn.addEventListener("click", () => sendAction({ type: "toggle-record" }, "Toggle Record"));
+
+    function renderScenes(scenes, current) {
+      sceneGrid.innerHTML = "";
+      (scenes || []).forEach((sc) => {
+        const b = document.createElement("button");
+        b.className = "scene-btn" + (sc === current ? " active" : "");
+        b.textContent = sc;
+        b.onclick = () => sendAction({ type: "scene", sceneName: sc }, `Scene: ${sc}`);
+        sceneGrid.appendChild(b);
+      });
+      activeSceneTag.textContent = current || "—";
+    }
+
+    function renderAudio(inputs) {
+      const list = inputs || [];
+      if (audioList.children.length !== list.length) {
+        audioList.innerHTML = "";
+        list.forEach((a) => {
+          const row = document.createElement("div");
+          row.className = "audio-row";
+          row.dataset.name = a.name;
+          row.innerHTML = `
+            <div><span class="audio-name">${a.shortName}</span><span class="audio-db">${a.volumeDb.toFixed(1)} dB</span></div>
+            <button class="mute-btn ${a.muted ? "muted" : ""}">${a.muted ? "MUTED" : "LIVE"}</button>
+            <input class="audio-slider" type="range" min="-60" max="0" step="0.5" value="${a.volumeDb}" />
+          `;
+          const muteBtn = row.querySelector(".mute-btn");
+          const slider = row.querySelector(".audio-slider");
+          const dbLabel = row.querySelector(".audio-db");
+          muteBtn.onclick = () => {
+            const nextMuted = !muteBtn.classList.contains("muted");
+            sendAction({ type: "mute", inputName: a.name, muted: nextMuted });
+          };
+          slider.onpointerdown = () => sliderDragging.add(a.name);
+          slider.onpointerup = () => sliderDragging.delete(a.name);
+          slider.oninput = () => {
+            dbLabel.textContent = `${Number(slider.value).toFixed(1)} dB`;
+          };
+          slider.onchange = () => {
+            sliderDragging.delete(a.name);
+            sendAction({ type: "volume", inputName: a.name, volumeDb: Number(slider.value) });
+          };
+          audioList.appendChild(row);
+        });
+        return;
+      }
+
+      list.forEach((a) => {
+        const row = audioList.querySelector(`[data-name="${CSS.escape(a.name)}"]`);
+        if (!row) return;
+        const muteBtn = row.querySelector(".mute-btn");
+        muteBtn.className = "mute-btn" + (a.muted ? " muted" : "");
+        muteBtn.textContent = a.muted ? "MUTED" : "LIVE";
+        if (!sliderDragging.has(a.name)) {
+          row.querySelector(".audio-slider").value = a.volumeDb;
+          row.querySelector(".audio-db").textContent = `${a.volumeDb.toFixed(1)} dB`;
+        }
+      });
+    }
+
+    function renderPresets(presets) {
+      if (presetsWrap.children.length > 0) return;
+      (presets || []).forEach((p) => {
+        const chip = document.createElement("button");
+        chip.className = "preset-chip";
+        chip.textContent = `${p.tag}: ${p.text}`;
+        chip.onclick = () => {
+          selectedTag = p.tag;
+          topicInput.value = p.text;
+          document.querySelectorAll(".tag-pill").forEach((el) => el.classList.toggle("active", el.dataset.tag === selectedTag));
+          sendAction({ type: "topic", tag: p.tag, text: p.text, visible: true }, "Banner diperbarui");
+        };
+        presetsWrap.appendChild(chip);
+      });
+    }
+
+    function applyState(st) {
+      obsChip.classList.toggle("online", Boolean(st.obsConnected));
+      obsStatus.textContent = st.obsConnected ? "OBS Live" : "Offline";
+      renderScenes(st.scenes, st.currentScene);
+      renderAudio(st.audioInputs);
+      renderPresets(st.presets);
+
+      if (st.topic) {
+        topicStatusTag.textContent = st.topic.visible ? `ON · ${st.topic.tag}` : "Hidden";
+        if (document.activeElement !== topicInput && st.topic.text && !topicInput.value) {
+          topicInput.value = st.topic.text;
+        }
+      }
+
+      replayBtn.textContent = st.replayBuffer ? "Replay: ON" : "Replay: OFF";
+      replayBtn.classList.toggle("on", Boolean(st.replayBuffer));
+      replayHint.textContent = st.replayAvailable ? "90s Ready" : "Restart OBS 1×";
+
+      recordBtn.textContent = st.recording ? "REC ON" : "Record";
+      recordBtn.classList.toggle("rec", Boolean(st.recording));
+
+      if (st.nowPlaying && st.nowPlaying.active) {
+        npSource.textContent = `${st.nowPlaying.sourceLabel} · ${st.nowPlaying.status}`;
+        npTitle.textContent = st.nowPlaying.title || "Untitled";
+        npSub.textContent = [st.nowPlaying.artist, st.nowPlaying.album].filter(Boolean).join(" — ");
+      } else {
+        npSource.textContent = "Idle";
+        npTitle.textContent = "Tidak ada media";
+        npSub.textContent = "Apple Music • YouTube Music";
+      }
+
+      if (st.takoControlUrl) takoLink.href = st.takoControlUrl;
+    }
+
+    function connectWs() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(`${proto}//${location.host}/ws`);
+      ws.onmessage = (ev) => {
+        try { applyState(JSON.parse(ev.data)); } catch {}
+      };
+      ws.onclose = () => setTimeout(connectWs, 2500);
+    }
+
+    fetch("/api/state").then((r) => r.json()).then(applyState).catch(() => {});
+    connectWs();
+  </script>
+</body>
+</html>

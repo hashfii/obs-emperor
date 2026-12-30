@@ -1,0 +1,107 @@
+/* Emperor Penguin Ch. — Custom OBS CSS for Tako QR Code (24px Swiss Grid, v3 Quiet Luxury) */
+html,
+body {
+  height: 100% !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+}
+
+::-webkit-scrollbar {
+  display: none !important;
+}
+
+body > main {
+  height: 100% !important;
+  min-height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  align-items: flex-start !important;
+  padding: 12px !important;
+  margin: 0 !important;
+  gap: 0 !important;
+}
+
+body > main > main {
+  padding: 0 !important;
+  margin: 0 !important;
+  width: auto !important;
+}
+
+section.trail-shadow,
+section.bg-blue-primary,
+div.overlay-shadow {
+  position: relative !important;
+  width: 148px !important;
+  max-width: 148px !important;
+  margin: 0 !important;
+  background: linear-gradient(180deg, rgba(18, 24, 36, 0.96) 0%, rgba(12, 16, 24, 0.97) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  color: #f8fafc !important;
+  overflow: hidden !important;
+  --tw-shadow: 0 12px 24px rgba(0, 0, 0, 0.42) !important;
+  --tw-shadow-color: transparent !important;
+}
+
+section.trail-shadow > main,
+section.bg-blue-primary > main,
+div.overlay-shadow > main {
+  padding: 14px 14px 12px !important;
+  gap: 9px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+section.trail-shadow div.aspect-square,
+section.bg-blue-primary div.aspect-square,
+div.overlay-shadow div.aspect-square {
+  width: 118px !important;
+  height: 118px !important;
+  padding: 0 !important;
+  background: #fdfdfd !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  box-shadow: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+section.trail-shadow div.aspect-square canvas,
+section.bg-blue-primary div.aspect-square canvas,
+div.overlay-shadow div.aspect-square canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  border-radius: 0 !important;
+}
+
+section.trail-shadow header,
+section.trail-shadow footer {
+  display: none !important;
+}
+
+section.trail-shadow > main::after,
+section.bg-blue-primary > main::after {
+  content: "TAKO.ID/EMPEROR";
+  display: block;
+  font-family: 'Cascadia Code', Consolas, monospace !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.14em !important;
+  color: #e2b857 !important;
+  opacity: 0.92 !important;
+  line-height: 1 !important;
+  margin-top: 0 !important;
+  white-space: nowrap !important;
+}

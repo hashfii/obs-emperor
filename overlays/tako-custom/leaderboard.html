@@ -1,0 +1,320 @@
+<html>
+<head>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      overflow: hidden;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 0.95rem;
+      background: linear-gradient(180deg, rgba(18, 24, 36, 0.96) 0%, rgba(12, 16, 24, 0.97) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      padding: 0.78rem 0.9rem 0.82rem;
+      overflow: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.45rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #f8fafc;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .count-pill {
+      flex-shrink: 0;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.48rem;
+      padding: 0.28rem 0.36rem;
+      border-radius: 0.5rem;
+      min-width: 0;
+    }
+
+    .row.rank-1 {
+      background: rgba(226, 184, 87, 0.05);
+    }
+
+    .row-left {
+      display: flex;
+      align-items: center;
+      gap: 0.44rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rank {
+      width: 1.3rem;
+      height: 1.3rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #94a3b8;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.64rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row.rank-1 .rank {
+      background: rgba(226, 184, 87, 0.16);
+      border-color: rgba(226, 184, 87, 0.34);
+      color: #e8c670;
+    }
+
+    .row.rank-2 .rank {
+      background: rgba(226, 232, 240, 0.12);
+      border-color: rgba(226, 232, 240, 0.24);
+      color: #e2e8f0;
+    }
+
+    .row.rank-3 .rank {
+      background: rgba(205, 148, 102, 0.14);
+      border-color: rgba(205, 148, 102, 0.30);
+      color: #d9a679;
+    }
+
+    .avatar {
+      width: 1.2rem;
+      height: 1.2rem;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.24rem;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .name {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row.rank-1 .name {
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    .badge-icon {
+      height: 0.84rem;
+      width: auto;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .amount {
+      flex-shrink: 0;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
+    .row.rank-1 .amount {
+      color: #e8c670;
+    }
+
+    .row.rank-2 .amount,
+    .row.rank-3 .amount {
+      color: #cbd5e1;
+    }
+
+    .empty {
+      padding: 0.65rem 0.25rem 0.45rem;
+      text-align: center;
+      font-size: 0.76rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="title" id="title">{{title}}</div>
+      <div class="count-pill" id="countPill">Kosong</div>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <script>
+    (function () {
+      var SHOW_AMOUNT = true;
+      var MAX_ITEMS = 10;
+
+      var titleEl = document.getElementById("title");
+      var countPillEl = document.getElementById("countPill");
+      var listEl = document.getElementById("list");
+
+      function parseRankings(raw) {
+        if (Array.isArray(raw)) return raw;
+        if (typeof raw === "string") {
+          var trimmed = raw.trim();
+          if (!trimmed || trimmed.indexOf("{{") !== -1) return [];
+          try {
+            var parsed = JSON.parse(trimmed);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch (e) {
+            return [];
+          }
+        }
+        return [];
+      }
+
+      function render(v) {
+        if (!v) return;
+        var titleRaw = String(v.title || "").trim();
+        titleEl.textContent = (titleRaw && titleRaw.indexOf("{{") === -1) ? titleRaw : "Papan Peringkat";
+
+        var items = parseRankings(v.rankings).slice();
+        items.sort(function (a, b) {
+          return (Number(b && b.amount) || 0) - (Number(a && a.amount) || 0);
+        });
+
+        listEl.innerHTML = "";
+        if (items.length === 0) {
+          countPillEl.textContent = "Kosong";
+          var empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = "Belum ada pendukung";
+          listEl.appendChild(empty);
+          return;
+        }
+
+        var showCount = Math.min(MAX_ITEMS, items.length);
+        countPillEl.textContent = "Top " + showCount;
+
+        for (var i = 0; i < showCount; i++) {
+          var item = items[i] || {};
+          var rankNum = i + 1;
+
+          var row = document.createElement("div");
+          row.className = "row" + (rankNum <= 3 ? " rank-" + rankNum : "");
+
+          var left = document.createElement("div");
+          left.className = "row-left";
+
+          var rankEl = document.createElement("div");
+          rankEl.className = "rank";
+          rankEl.textContent = String(rankNum);
+          left.appendChild(rankEl);
+
+          var pic = String(item.picture || "").trim();
+          if (pic && pic.indexOf("http") === 0) {
+            var av = document.createElement("img");
+            av.className = "avatar";
+            av.src = pic;
+            av.alt = "";
+            left.appendChild(av);
+          }
+
+          var nameWrap = document.createElement("div");
+          nameWrap.className = "name-wrap";
+
+          var nameEl = document.createElement("span");
+          nameEl.className = "name";
+          nameEl.textContent = String(item.name || "Anonim");
+          nameWrap.appendChild(nameEl);
+
+          var badgesRaw = String(item.badges || "").trim();
+          if (badgesRaw) {
+            var parts = badgesRaw.split(",");
+            for (var j = 0; j < parts.length; j++) {
+              var u = parts[j].trim();
+              if (u && u.indexOf("http") === 0) {
+                var bi = document.createElement("img");
+                bi.className = "badge-icon";
+                bi.src = u;
+                bi.alt = "";
+                nameWrap.appendChild(bi);
+              }
+            }
+          }
+
+          left.appendChild(nameWrap);
+          row.appendChild(left);
+
+          if (SHOW_AMOUNT && item.formattedAmount) {
+            var amt = document.createElement("div");
+            amt.className = "amount";
+            amt.textContent = String(item.formattedAmount);
+            row.appendChild(amt);
+          }
+
+          listEl.appendChild(row);
+        }
+      }
+
+      if (window.takoOverlay && typeof window.takoOverlay.onUpdate === "function") {
+        window.takoOverlay.onUpdate(render);
+      } else {
+        render({
+          title: "{{title}}",
+          rankings: {{rankings}}
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
